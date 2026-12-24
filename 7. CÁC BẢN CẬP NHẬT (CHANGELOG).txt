@@ -1,0 +1,43 @@
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v1.0.0 (13/12/2026)
+- Phát WiFi cấu hình 192.168.4.1, quét và đăng nhập WiFi.
+- Chọn DHCP hoặc IP tĩnh, lưu cấu hình, tên miền esp32.local.
+- Web xem thông tin hệ thống (RAM, flash, WiFi).
+- Xem thư mục và tải file từ LittleFS.
+- Điều khiển LED RGB và GPIO, LED báo trạng thái.
+- Nạp firmware qua web (OTA), đăng nhập quản trị.
+- Giữ nút BOOT 5 giây để xóa cấu hình.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v2.0.0 (13/12/2026)
+- Đã có cấu hình thì khởi động không phát WiFi của ESP.
+- Tự tắt WiFi của ESP sau 15 giây kể từ khi kết nối WiFi nhà.
+- Giữ nút BOOT 10 giây để bật lại WiFi cấu hình (tự tắt sau 5 phút không dùng).
+- Mất kết nối quá 60 giây thì tự mở lại WiFi cấu hình.
+- Bỏ chức năng giữ BOOT 5 giây để xóa cấu hình.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v3.0.0 (13/12/2026)
+- Tải file/video lên LittleFS qua web, có hiển thị phần trăm.
+- Xem video MP4/WebM trực tiếp trên web, hỗ trợ tua.
+- Thêm nút xóa file.
+- Chuyển sang flash 16MB (N16R8), LittleFS khoảng 11.9MB (thêm partitions.csv).
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v4.0.0 (13/12/2026)
+- Làm lại giao diện web thành 3 tab: WiFi Setup, Giải trí, Update.
+- Đèn trạng thái trên đầu trang, hỗ trợ giao diện sáng/tối.
+- Kéo thả tải file, thanh tiến trình cho tải lên và OTA.
+- Thêm nút màu nhanh và tắt đèn cho LED RGB.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v4.1.0 (13/12/2026)
+- Thêm nút Gaming: LED RGB đổi màu cầu vồng liên tục (tab Update).
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.0.0 (24/12/2026)
+- Thêm tab Nhạc: gõ tên bài để phát MP3 trong LittleFS ra loa MAX98357A.
+- Có nút Phát, Dừng, chỉnh âm lượng, danh sách bài và tải MP3 lên.
+- Chân loa: LRC=GPIO19, BCLK=GPIO20, DIN=GPIO21.
+- Tạm tắt bàn phím USB (tab Lệnh) do loa dùng GPIO19/20.
+- Bỏ GPIO21 khỏi danh sách điều khiển GPIO.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.0.0 (24/12/2026)
+- Thêm tab Nhạc: gõ tên bài để phát MP3 trong LittleFS ra loa MAX98357A.
+- Có nút Phát, Dừng, chỉnh âm lượng, danh sách bài và tải MP3 lên.
+- Chân loa: LRC=GPIO1, BCLK=GPIO2, DIN=GPIO42.
