@@ -14,6 +14,7 @@
 #include "commands.h"
 #include "telegram.h"
 #include "audio.h"
+#include "xiaozhi.h"
 
 const char* AP_SSID = "ESP32S3-Setup";
 const char* AP_PASS = "12345678";
@@ -171,10 +172,13 @@ void apiDownload() {
 }
 
 String safeName(const String& in) {
-  String n = in.length() > 40 ? in.substring(in.length() - 40) : in;
+  // Giữ tên tiếng Việt (UTF-8), cắt còn tối đa 58 byte và không cắt giữa một chữ
+  int from = in.length() > 58 ? in.length() - 58 : 0;
+  while (from < (int)in.length() && ((uint8_t)in[from] & 0xC0) == 0x80) from++;
+  String n = in.substring(from);
   for (size_t i = 0; i < n.length(); i++) {
     char c = n[i];
-    if (!isalnum((unsigned char)c) && c != '.' && c != '-' && c != '_') n.setCharAt(i, '_');
+    if ((uint8_t)c < 0x80 && !isalnum((unsigned char)c) && c != ' ' && c != '.' && c != '-' && c != '_') n.setCharAt(i, '_');
   }
   return "/" + n;
 }
@@ -319,6 +323,92 @@ void apiVolume() {
   reply(200, "Đã chỉnh âm lượng");
 }
 
+// ---- Lệnh nhạc kiểu Xiaozhi: /api/music/... ----
+// Bỏ dấu tiếng Việt, khoảng trắng và ký hiệu để tìm "noi nay" ra "Nơi Này"
+String fold(const String& s) {
+  static const char* G[] = {
+    "aàáảãạăằắẳẵặâầấẩẫậÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬ", "eèéẻẽẹêềếểễệÈÉẺẼẸÊỀẾỂỄỆ", "iìíỉĩịÌÍỈĨỊ",
+    "oòóỏõọôồốổỗộơờớởỡợÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢ", "uùúủũụưừứửữựÙÚỦŨỤƯỪỨỬỮỰ", "yỳýỷỹỵỲÝỶỸỴ", "dđĐ"};
+  String r;
+  for (size_t i = 0; i < s.length();) {
+    uint8_t c = s[i];
+    if (c < 0x80) { if (isalnum(c)) r += (char)tolower(c); i++; continue; }
+    size_t n = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : 2;
+    String ch = s.substring(i, i + n);
+    for (const char* g : G)
+      if (strstr(g, ch.c_str())) { r += g[0]; break; }
+    i += n;
+  }
+  return r;
+}
+
+// id = thứ tự file MP3 trong thư mục gốc, bắt đầu từ 1
+void apiMusicSearch() {
+  String q = fold(server.arg("q")), out = "[";
+  File dir = LittleFS.open("/");
+  int id = 0;
+  for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
+    String name = f.name(), low = name;
+    low.toLowerCase();
+    if (f.isDirectory() || !low.endsWith(".mp3")) continue;
+    id++;
+    if (fold(name.substring(0, name.length() - 4)).indexOf(q) < 0) continue;
+    if (out.length() > 1) out += ",";
+    out += "{\"id\":" + String(id) + ",\"title\":\"" + esc(name) + "\"}";
+  }
+  json(out + "]");
+}
+
+void apiMusicPlay() {
+  // gọi theo tên (?q=) hoặc theo số (?id=)
+  String q = fold(server.arg("q"));
+  int want = server.arg("id").toInt(), id = 0;
+  if (!q.length() && want < 1) return reply(400, "Hãy gửi tên bài (q) hoặc id");
+  File dir = LittleFS.open("/");
+  for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
+    String name = f.name(), low = name;
+    low.toLowerCase();
+    if (f.isDirectory() || !low.endsWith(".mp3")) continue;
+    id++;
+    if (q.length() ? fold(name.substring(0, name.length() - 4)).indexOf(q) < 0 : id != want) continue;
+    String path = "/" + name;
+    if (path.length() > 63) return reply(400, "Tên file quá dài");
+    audioPlay(path);
+    return reply(200, "Đang phát trên loa");
+  }
+  reply(404, "Không tìm thấy bài");
+}
+
+void apiMusicStop() { audioStop(); reply(200, "Đã dừng"); }
+
+void apiMusicPause() {
+  if (!audioNow().length()) return reply(400, "Chưa phát bài nào");
+  audioPause(true);
+  reply(200, "Đã tạm dừng");
+}
+
+void apiMusicResume() {
+  if (!audioPaused()) return reply(400, "Không có bài đang tạm dừng");
+  audioPause(false);
+  reply(200, "Đã tiếp tục");
+}
+
+void apiMusicVolume() {
+  if (!server.hasArg("value")) return reply(400, "Thiếu value (0-100)");
+  audioVolume(server.arg("value").toInt());
+  reply(200, "Đã chỉnh âm lượng");
+}
+
+// Địa chỉ MCP có token nên không trả lại cho trình duyệt
+void apiMcp() { reply(200, xiaozhiStatus()); }
+
+void apiMcpSave() {
+  String url = server.arg("url");
+  url.trim();
+  if (!xiaozhiSet(url)) return reply(400, "Địa chỉ phải có dạng wss://.../mcp/?token=...");
+  reply(200, url.length() ? "Đã lưu, đang kết nối Xiaozhi" : "Đã tắt Xiaozhi");
+}
+
 void apiPassword() {
   String p = server.arg("p");
   if (p.length() < 6) return reply(400, "Mật khẩu cần ít nhất 6 ký tự");
@@ -461,6 +551,7 @@ void setup() {
 
   cmdBegin();
   audioBegin();
+  xiaozhiBegin();
   prefs.begin("cfg", false);
   ssid = prefs.getString("ssid", "");
   pass = prefs.getString("pass", "");
@@ -499,6 +590,14 @@ void setup() {
   route("/api/music", HTTP_GET, apiMusic);
   route("/api/play", HTTP_POST, apiPlay);
   route("/api/vol", HTTP_POST, apiVolume);
+  route("/api/mcp", HTTP_GET, apiMcp);
+  route("/api/mcp", HTTP_POST, apiMcpSave);
+  route("/api/music/search", HTTP_GET, apiMusicSearch);
+  route("/api/music/play", HTTP_GET, apiMusicPlay);
+  route("/api/music/stop", HTTP_GET, apiMusicStop);
+  route("/api/music/pause", HTTP_GET, apiMusicPause);
+  route("/api/music/resume", HTTP_GET, apiMusicResume);
+  route("/api/music/volume", HTTP_GET, apiMusicVolume);
   server.on("/api/up", HTTP_POST, []() {
     if (!allowed()) return server.requestAuthentication();
     if (upOk) reply(200, "Tải lên xong");
@@ -525,6 +624,7 @@ void setup() {
 }
 
 void loop() {
+  xiaozhiLoop();
   if (apOn) dns.processNextRequest();
   server.handleClient();
   manageWifi();

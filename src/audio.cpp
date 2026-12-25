@@ -8,6 +8,7 @@
 static QueueHandle_t q;               // đường dẫn cần phát, rỗng = dừng
 static volatile int volume = 30;
 static char now[64] = "";
+static volatile bool paused = false;
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 
 static void setNow(const char* s) {
@@ -31,11 +32,12 @@ static void task(void*) {
     delete id3;  id3 = nullptr;
     delete file; file = nullptr;
     setNow("");
+    paused = false;
   };
 
   for (;;) {
     // Đang phát thì không chờ, đang rảnh thì ngủ đến khi có yêu cầu
-    if (xQueueReceive(q, path, mp3->isRunning() ? 0 : portMAX_DELAY)) {
+    if (xQueueReceive(q, path, mp3->isRunning() ? (paused ? pdMS_TO_TICKS(50) : 0) : portMAX_DELAY)) {
       close();
       if (path[0]) {
         file = new AudioFileSourceLittleFS(path);
@@ -45,7 +47,7 @@ static void task(void*) {
         else close();
       }
     }
-    if (mp3->isRunning()) {
+    if (mp3->isRunning() && !paused) {
       out->SetGain(volume / 100.0f);
       if (!mp3->loop()) close();
       vTaskDelay(1);
@@ -65,6 +67,10 @@ void audioPlay(const String& path) {
 }
 
 void audioStop() { audioPlay(""); }
+
+void audioPause(bool on) { paused = on; }
+
+bool audioPaused() { return paused; }
 
 void audioVolume(int percent) { volume = constrain(percent, 0, 100); }
 
