@@ -1,6 +1,6 @@
 #include "audio.h"
-#include <LittleFS.h>
-#include <AudioFileSourceLittleFS.h>
+#include <SD.h>
+#include <AudioFileSourceSD.h>
 #include <AudioFileSourceID3.h>
 #include <AudioGeneratorMP3.h>
 #include <AudioOutputI2S.h>
@@ -23,7 +23,7 @@ static void task(void*) {
   out->SetPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
   out->SetOutputModeMono(true);
   AudioGeneratorMP3* mp3 = new AudioGeneratorMP3();
-  AudioFileSourceLittleFS* file = nullptr;
+  AudioFileSourceSD* file = nullptr;
   AudioFileSourceID3* id3 = nullptr;
   char path[64];
 
@@ -40,7 +40,7 @@ static void task(void*) {
     if (xQueueReceive(q, path, mp3->isRunning() ? (paused ? pdMS_TO_TICKS(50) : 0) : portMAX_DELAY)) {
       close();
       if (path[0]) {
-        file = new AudioFileSourceLittleFS(path);
+        file = new AudioFileSourceSD(path);
         id3 = new AudioFileSourceID3(file);
         out->SetGain(volume / 100.0f);
         if (mp3->begin(id3, out)) setNow(path);

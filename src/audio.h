@@ -10,7 +10,7 @@
 #define AUDIO_USES_USB (I2S_LRC == 19 || I2S_LRC == 20 || I2S_BCLK == 19 || I2S_BCLK == 20 || I2S_DOUT == 19 || I2S_DOUT == 20)
 
 void audioBegin();                    // gọi trong setup()
-void audioPlay(const String& path);   // phát file MP3 trong LittleFS
+void audioPlay(const String& path);   // phát file MP3 trong thẻ nhớ
 void audioStop();
 void audioPause(bool on);              // true = tạm dừng, false = tiếp tục
 bool audioPaused();

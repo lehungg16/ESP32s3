@@ -3,7 +3,7 @@
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
-#include <LittleFS.h>
+#include "sdcard.h"
 #include "cJSON.h"
 
 String safeName(const String& in);   // có sẵn trong main.cpp
@@ -50,7 +50,7 @@ static void tgSend(const String& to, const String& text) {
   cJSON_Delete(api("sendMessage", b));
 }
 
-// Tải file người dùng gửi vào LittleFS
+// Tải file người dùng gửi vào thẻ nhớ
 static String saveFile(cJSON* doc) {
   const char* id = cJSON_GetStringValue(cJSON_GetObjectItem(doc, "file_id"));
   const char* name = cJSON_GetStringValue(cJSON_GetObjectItem(doc, "file_name"));
@@ -58,7 +58,8 @@ static String saveFile(cJSON* doc) {
   size_t size = sz ? (size_t)sz->valuedouble : 0;
   if (!id) return "Không đọc được file";
   if (size > 20UL * 1024 * 1024) return "File quá 20MB, bot không tải được";
-  if (size + 8192 > LittleFS.totalBytes() - LittleFS.usedBytes()) return "LittleFS không đủ chỗ";
+  if (!sdReady()) return "Chưa nhận thẻ nhớ";
+  if (size + 8192 > SD.totalBytes() - SD.usedBytes()) return "Thẻ nhớ không đủ chỗ";
 
   cJSON* b = cJSON_CreateObject();
   cJSON_AddStringToObject(b, "file_id", id);
@@ -81,7 +82,7 @@ static String saveFile(cJSON* doc) {
   if (http.begin(net, url)) {
     code = http.GET();
     if (code == 200) {
-      File f = LittleFS.open("/_tg.tmp", "w");
+      File f = SD.open("/_tg.tmp", "w");
       if (f) {
         n = http.writeToStream(&f);
         f.close();
@@ -91,10 +92,10 @@ static String saveFile(cJSON* doc) {
     http.end();
   }
   if (ok) {
-    LittleFS.remove(dest);
-    ok = LittleFS.rename("/_tg.tmp", dest);
+    SD.remove(dest);
+    ok = SD.rename("/_tg.tmp", dest);
   }
-  if (!ok) { LittleFS.remove("/_tg.tmp"); return "Lưu file thất bại (HTTP " + String(code) + ", đã ghi " + String(n) + " byte)"; }
+  if (!ok) { SD.remove("/_tg.tmp"); return "Lưu file thất bại (HTTP " + String(code) + ", đã ghi " + String(n) + " byte)"; }
   return "Đã lưu " + dest;
 }
 

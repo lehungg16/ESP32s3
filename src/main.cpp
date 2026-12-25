@@ -4,7 +4,6 @@
 #include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <Preferences.h>
-#include <LittleFS.h>
 #include <Update.h>
 #include "web_pages.h"
 #include <FS.h>
@@ -15,10 +14,11 @@
 #include "telegram.h"
 #include "audio.h"
 #include "xiaozhi.h"
+#include "sdcard.h"
 
 const char* AP_SSID = "ESP32S3-Setup";
 const char* AP_PASS = "12345678";
-const uint8_t PINS[] = {8,9,10,11,12,13,14,17,18,21};
+const uint8_t PINS[] = {8,9,10,11,12,13,14,18,21};
 
 WebServer server(80);
 DNSServer dns;
@@ -145,14 +145,16 @@ void apiInfo() {
   add("Chip", String(ESP.getChipModel()) + " @ " + ESP.getCpuFreqMHz() + " MHz");
   add("RAM trống (KB)", String(ESP.getFreeHeap() / 1024) + " / " + String(ESP.getHeapSize() / 1024));
   add("Flash theo cấu hình (MB)", String(ESP.getFlashChipSize() / 1048576));
-  add("LittleFS đã dùng (KB)", String(LittleFS.usedBytes() / 1024) + " / " + String(LittleFS.totalBytes() / 1024));
   add("Chạy được (giây)", String(millis() / 1000));
+  add("Thẻ SD đã dùng (MB)", sdReady() ? String((uint32_t)(SD.usedBytes() / 1048576)) + " / " + String((uint32_t)(SD.totalBytes() / 1048576)) : sdError());
   json(s + "}");
 }
 
 void apiList() {
   String path = server.hasArg("path") ? server.arg("path") : "/";
-  File dir = LittleFS.open(path);
+  if (!sdReady()) sdBegin();          // cắm thẻ muộn thì thử nhận lại
+  if (!sdReady()) return reply(503, sdError().c_str());
+  File dir = SD.open(path);
   if (!dir || !dir.isDirectory()) return reply(404, "Không tìm thấy thư mục");
   String s = "[";
   for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
@@ -164,7 +166,7 @@ void apiList() {
 
 void apiDownload() {
   String path = server.arg("path");
-  File f = LittleFS.open(path);
+  File f = SD.open(path);
   if (!f || f.isDirectory()) return reply(404, "Không tìm thấy file");
   server.sendHeader("Content-Disposition", "attachment; filename=\"" + esc(f.name()) + "\"");
   server.streamFile(f, "application/octet-stream");
@@ -189,23 +191,23 @@ void fileUpload() {
     upOk = false;
     if (!allowed()) return;
     upName = safeName(u.filename);
-    upFile = LittleFS.open(TMP_FILE, "w");
+    upFile = SD.open(TMP_FILE, "w");
     upOk = (bool)upFile;
   } else if (u.status == UPLOAD_FILE_WRITE) {
     if (upOk && upFile.write(u.buf, u.currentSize) != u.currentSize) upOk = false;
   } else if (u.status == UPLOAD_FILE_END && upFile) {
     upFile.close();
-    File check = LittleFS.open(TMP_FILE);
+    File check = SD.open(TMP_FILE);
     if (!check || check.size() != u.totalSize) upOk = false;
     check.close();
     if (upOk) {
-      LittleFS.remove(upName);
-      upOk = LittleFS.rename(TMP_FILE, upName);
+      SD.remove(upName);
+      upOk = SD.rename(TMP_FILE, upName);
     }
-    if (!upOk) LittleFS.remove(TMP_FILE);
+    if (!upOk) SD.remove(TMP_FILE);
   } else if (u.status == UPLOAD_FILE_ABORTED && upFile) {
     upFile.close();
-    LittleFS.remove(TMP_FILE);
+    SD.remove(TMP_FILE);
     upOk = false;
   }
 }
@@ -213,7 +215,7 @@ void fileUpload() {
 // Trả video theo từng đoạn (Range) để trình duyệt phát và tua được
 void apiVideo() {
   String path = server.arg("path");
-  File f = LittleFS.open(path);
+  File f = SD.open(path);
   if (!f || f.isDirectory()) return reply(404, "Không tìm thấy file");
   size_t size = f.size(), start = 0, end = size ? size - 1 : 0;
   String range = server.header("Range");
@@ -253,7 +255,8 @@ void apiVideo() {
 
 void apiRemove() {
   if (audioNow() == server.arg("path")) { audioStop(); delay(100); }
-  if (LittleFS.remove(server.arg("path"))) reply(200, "Đã xóa");
+  String path = server.arg("path");
+  if (SD.remove(path)) reply(200, "Đã xóa");
   else reply(400, "Không xóa được");
 }
 
@@ -313,7 +316,7 @@ void apiMusic() {
 void apiPlay() {
   String path = server.arg("path");
   if (!path.length()) { audioStop(); return reply(200, "Đã dừng"); }
-  if (path.length() > 63 || !LittleFS.exists(path)) return reply(404, "Không tìm thấy file");
+  if (path.length() > 63 || !SD.exists(path)) return reply(404, "Không tìm thấy file");
   audioPlay(path);
   reply(200, "Đang phát trên loa");
 }
@@ -345,7 +348,7 @@ String fold(const String& s) {
 // id = thứ tự file MP3 trong thư mục gốc, bắt đầu từ 1
 void apiMusicSearch() {
   String q = fold(server.arg("q")), out = "[";
-  File dir = LittleFS.open("/");
+  File dir = SD.open("/");
   int id = 0;
   for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
     String name = f.name(), low = name;
@@ -364,7 +367,7 @@ void apiMusicPlay() {
   String q = fold(server.arg("q"));
   int want = server.arg("id").toInt(), id = 0;
   if (!q.length() && want < 1) return reply(400, "Hãy gửi tên bài (q) hoặc id");
-  File dir = LittleFS.open("/");
+  File dir = SD.open("/");
   for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
     String name = f.name(), low = name;
     low.toLowerCase();
@@ -431,7 +434,7 @@ String tgCommand(const String& t) {
   if (t == "/info") {
     return "IP: " + WiFi.localIP().toString() + "\nWiFi: " + WiFi.SSID() + " (" + String(WiFi.RSSI()) + " dBm)"
       + "\nRAM trống: " + String(ESP.getFreeHeap() / 1024) + " KB"
-      + "\nLittleFS: " + String(LittleFS.usedBytes() / 1024) + " / " + String(LittleFS.totalBytes() / 1024) + " KB"
+      + "\nThẻ SD: " + String((uint32_t)(SD.usedBytes() / 1048576)) + " / " + String((uint32_t)(SD.totalBytes() / 1048576)) + " MB"
       + "\nChạy được: " + String(millis() / 1000) + " giây";
   }
   if (t == "/on" || t == "/off" || t.startsWith("/led ")) {
@@ -545,10 +548,7 @@ void manageWifi() {
 void setup() {
   Serial.begin(115200);
   pinMode(0, INPUT_PULLUP);
-  if (!LittleFS.begin(true)) Serial.println("Loi LittleFS");
-
-
-
+  sdBegin();
   cmdBegin();
   audioBegin();
   xiaozhiBegin();
