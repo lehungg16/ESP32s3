@@ -7,8 +7,8 @@ const char INDEX_HTML[] PROGMEM = R"HTML(<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP32-S3</title>
 <style>
-:root{--bg:#e9edf6;--card:#fff;--fg:#172038;--mute:#5d6884;--line:#d5dbea;--ac:#3f55e8;--on:#fff;--soft:#eef0fd;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1424;--card:#1a2138;--fg:#e8ebf7;--mute:#9aa5c6;--line:#2e3857;--ac:#8b9bff;--on:#0f1424;--soft:#232c4b}}
+:root{--bg:#edf2f4;--card:#fff;--fg:#10232b;--mute:#566b74;--line:#d3dfe3;--ac:#0b7a75;--on:#fff;--soft:#e4f2f1;--ok:#12a150;--bad:#d93654;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#08161b;--card:#10242b;--fg:#e4f1f2;--mute:#93adb4;--line:#234049;--ac:#3fd0c0;--on:#05201d;--soft:#163139;--ok:#3ddc84;--bad:#ff6b84}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0 auto;max-width:42rem;padding:1rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
@@ -44,7 +44,32 @@ progress{width:100%;accent-color:var(--ac)}
 #col{width:4rem;height:2.8rem;padding:.2rem}
 .sw{width:2.8rem;height:2.8rem;border:0;border-radius:50%}
 #pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.4rem}
-#msg{position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:30rem;margin:auto;padding:.7rem 1rem;border-radius:12px;background:var(--fg);color:var(--bg);text-align:center;z-index:3}
+header{background:linear-gradient(135deg,#06343a,#0b5f5c);border-bottom:4px solid #d9a441}
+#dot{border-radius:50%}
+section{border:1px solid var(--line)}
+h2{padding-bottom:.55rem;border-bottom:1px solid var(--line)}
+nav{border:1px solid var(--line);box-shadow:0 6px 16px -10px #0008;overflow-x:auto}
+nav button{padding:.55rem .4rem;white-space:nowrap}
+input,select{background:var(--bg)}
+button{transition:transform .1s,filter .15s}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(.97)}
+#msg{position:fixed;inset:0;display:grid;place-items:center;padding:1rem;background:#0009;z-index:9}
+.box{width:min(19rem,100%);padding:1.6rem 1.2rem 1.2rem;border-radius:24px;background:var(--card);text-align:center;box-shadow:0 20px 50px #0007;animation:pop .25s ease-out}
+.box svg{width:6rem;height:6rem;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke:var(--c)}
+.box h3{margin:.6rem 0 .2rem;font-size:1.4rem;color:var(--c)}
+.box p{margin:0 0 1rem;color:var(--mute);word-break:break-word}
+.ring{stroke-dasharray:264;transform-origin:50% 50%;transform:rotate(-90deg)}
+.mark{stroke-dasharray:100;animation:draw .35s .55s ease-out both}
+.ok{--c:var(--ok)}.err{--c:var(--bad)}.load,.info{--c:var(--ac)}
+.ok .ring,.err .ring{animation:spin .7s ease-in-out both}
+.load .ring{stroke-dasharray:80 184;animation:turn .9s linear infinite}
+.load .mark{display:none}
+@keyframes spin{from{stroke-dashoffset:264;transform:rotate(-90deg)}to{stroke-dashoffset:0;transform:rotate(270deg)}}
+@keyframes turn{to{transform:rotate(270deg)}}
+@keyframes draw{from{stroke-dashoffset:100;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@media(prefers-reduced-motion:reduce){.box,.box *{animation-duration:.01s!important;animation-delay:0s!important}.load .ring{animation:turn 2s linear infinite!important}}
 </style></head><body>
 <header><div id="dot"></div><div><h1>ESP32-S3</h1><p id="head">Đang đọc trạng thái</p></div></header>
 <nav role="tablist">
@@ -91,9 +116,14 @@ progress{width:100%;accent-color:var(--ac)}
 <main id="t-music" hidden>
 <section><h2>Gọi nhạc</h2>
 <input id="mq" placeholder="Gõ tên bài rồi bấm Phát">
-<div class="row"><button class="on" id="mplay">Phát</button><button id="mstop">Dừng</button></div>
+<div class="row"><button class="on" id="mplay">Phát</button><button id="mpause">Tạm dừng</button><button id="mresume">Tiếp tục</button><button id="mstop">Dừng</button></div>
 <p id="mnow">Chưa phát bài nào</p>
 <small>Âm lượng</small><input id="mvol" type="range" min="0" max="100" value="30" style="width:100%"></section>
+<section><h2>Xiaozhi MCP</h2>
+<p id="xzs">Đang đọc trạng thái</p>
+<input id="xzu" type="password" placeholder="Dán MCP endpoint (wss://...)">
+<button class="main" id="bxz">Lưu và kết nối</button>
+<p><small>Để trống rồi bấm Lưu để tắt.</small></p></section>
 <section><h2>Danh sách bài</h2><div id="songs"></div></section>
 <section><h2>Tải MP3 lên</h2>
 <input id="mf" type="file" accept=".mp3">
@@ -118,17 +148,31 @@ progress{width:100%;accent-color:var(--ac)}
 <progress id="fp" max="100" value="0" hidden></progress>
 <button class="main" id="bota">Nạp firmware</button></section>
 </main>
-<div id="msg" hidden></div>
+<div id="msg" hidden><div class="box" id="mbox" role="alertdialog" aria-labelledby="mh" aria-describedby="mt">
+<svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ring" cx="48" cy="48" r="42"/><path class="mark" id="mk" pathLength="100"/></svg>
+<h3 id="mh"></h3><p id="mt" aria-live="polite"></p><button class="main" id="mx"></button></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 let timer;
-function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,4000)}
-const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
-async function post(u,d){
-  try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)});say(await r.text())}
-  catch(e){say('Mất kết nối với ESP, hãy thử lại')}
+const KIND={ok:['Thành công','M28 50l14 14 27-30'],err:['Thất bại','M33 33l30 30M63 33L33 63'],info:['Thông báo','M48 27v26M48 68v1'],load:['Đang xử lý','']};
+const hide=()=>{clearTimeout(timer);$('msg').hidden=true};
+function say(t,k='info'){
+  clearTimeout(timer);$('msg').hidden=true;
+  $('mbox').className='box '+k;$('mh').textContent=KIND[k][0];$('mk').setAttribute('d',KIND[k][1]);
+  $('mt').textContent=t;$('mx').textContent=k=='load'?'Ẩn':'Đóng';
+  void $('mbox').offsetWidth;$('msg').hidden=false;
+  if(k=='ok'||k=='info')timer=setTimeout(hide,2500);
 }
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+async function post(u,d,quiet){
+  if(!quiet)say('Vui lòng chờ','load');
+  try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)}),t=await r.text();
+    if(!r.ok)say(t,'err');else if(!quiet)say(t=='OK'?'Đã đổi trạng thái chân':t,'ok')}
+  catch(e){say('Mất kết nối với ESP, hãy thử lại','err')}
+}
+$('mx').onclick=hide;
+$('msg').onclick=e=>{if(e.target==$('msg')&&!$('mbox').classList.contains('load'))hide()};
 function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.appendChild(e);return e}
 
 const tabs=document.querySelectorAll('nav button');
@@ -151,13 +195,13 @@ async function info(){
   setTimeout(info,3000);
 }
 async function scan(){
-  say('Đang quét');
+  say('Đang quét WiFi','load');
   try{const d=await get('/api/scan');
     if(d.scanning)return setTimeout(scan,1500);
     $('nets').length=0;$('nets').add(new Option('Chọn mạng',''));
     d.list.forEach(n=>$('nets').add(new Option(n.s+' ('+n.r+' dBm)',n.s)));
-    say('Tìm thấy '+d.list.length+' mạng');
-  }catch(e){say('Quét thất bại, hãy thử lại')}
+    say('Tìm thấy '+d.list.length+' mạng','ok');
+  }catch(e){say('Quét thất bại, hãy thử lại','err')}
 }
 $('bscan').onclick=scan;
 $('nets').onchange=()=>$('ssid').value=$('nets').value;
@@ -183,7 +227,7 @@ async function ls(p){
       el('button','Xóa',r).onclick=async()=>{if(!confirm('Xóa '+f.n+'?'))return;stop();await post('/api/rm',{path:full});ls(p)};
     });
     if(!box.children.length)el('p','Chưa có file nào. Hãy tải một video lên.',box);
-  }catch(e){say('Không đọc được thư mục')}
+  }catch(e){say('Không đọc được thư mục','err')}
 }
 
 function send(url,input,bar,done){
@@ -191,9 +235,10 @@ function send(url,input,bar,done){
   if(!file)return say('Chưa chọn file');
   const f=new FormData(),x=new XMLHttpRequest(),b=$(bar);f.append('f',file);
   x.open('POST',url);b.hidden=false;b.value=0;
-  x.upload.onprogress=e=>b.value=e.loaded*100/e.total;
-  x.onload=()=>{b.hidden=true;say(x.responseText);done()};
-  x.onerror=()=>{b.hidden=true;say('Mất kết nối, hãy thử lại')};
+  say('Đang tải lên 0%','load');
+  x.upload.onprogress=e=>{b.value=e.loaded*100/e.total;$('mt').textContent='Đang tải lên '+Math.round(b.value)+'%'};
+  x.onload=()=>{b.hidden=true;say(x.responseText,x.status<300?'ok':'err');done()};
+  x.onerror=()=>{b.hidden=true;say('Mất kết nối, hãy thử lại','err')};
   x.send(f);
 }
 $('bup').onclick=()=>send('/api/up','vf','vp',()=>ls('/'));
@@ -229,7 +274,7 @@ function draw(){
 async function songs(){
   try{const d=await get('/api/ls?path=/');
     list=d.filter(f=>!f.d&&/\.mp3$/i.test(f.n)).map(f=>f.n);draw()}
-  catch(e){say('Không đọc được danh sách nhạc')}
+  catch(e){say('Không đọc được danh sách nhạc','err')}
 }
 async function music(){
   try{const d=await get('/api/music');
@@ -245,15 +290,20 @@ $('mq').oninput=draw;
 $('mq').onkeydown=e=>{if(e.key=='Enter')call()};
 $('mplay').onclick=call;
 $('mstop').onclick=()=>play('');
-$('mvol').onchange=()=>post('/api/vol',{v:$('mvol').value});
+const cmd=async u=>{try{const r=await fetch('/api/music/'+u),t=await r.text();say(t,r.ok?'ok':'err');music()}catch(e){say('Mất kết nối với ESP, hãy thử lại','err')}};
+const xz=async()=>{try{const r=await fetch('/api/mcp');if(r.ok)$('xzs').textContent='Trạng thái: '+await r.text()}catch(e){}};
+$('bxz').onclick=async()=>{await post('/api/mcp',{url:$('xzu').value});$('xzu').value='';xz()};
+$('mpause').onclick=()=>cmd('pause');
+$('mresume').onclick=()=>cmd('resume');
+$('mvol').onchange=()=>post('/api/vol',{v:$('mvol').value},true);
 $('bmup').onclick=()=>send('/api/up','mf','mp',songs);
-setInterval(()=>{if(!$('t-music').hidden)music()},2000);
+setInterval(()=>{if(!$('t-music').hidden){music();xz()}},2000);
 
 async function cmds(){
   try{const d=await get('/api/cmds');
     d.forEach(c=>{el('button',c.l,$('cmds')).className='main';
       $('cmds').lastChild.onclick=()=>post('/api/cmd',{c:c.i})})}
-  catch(e){say('Không đọc được danh sách lệnh')}
+  catch(e){say('Không đọc được danh sách lệnh','err')}
 }
 cmds();
 
