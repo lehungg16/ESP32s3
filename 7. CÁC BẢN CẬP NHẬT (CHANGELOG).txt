@@ -52,3 +52,20 @@ v5.0.0 (24/12/2026)
 - Thêm tab Nhạc: gõ tên bài để phát MP3 trong LittleFS ra loa MAX98357A.
 - Có nút Phát, Dừng, chỉnh âm lượng, danh sách bài và tải MP3 lên.
 - Chân loa: LRC=GPI04, BCLK=GPI05, DIN=GPIO6.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.1.0 (25/12/2026)
+- Kết nối thẻ nhớ SD qua SPI: CS=GPIO39, MOSI=GPIO40, CLK=GPIO41, MISO=GPIO42.
+- Thư viện web có thêm thư mục "sd": xem danh sách, tải về, xóa file, xem video.
+- Thông tin hệ thống hiện dung lượng thẻ nhớ.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.2.0 (25/12/2026)
+- Chuyển toàn bộ lưu trữ file từ flash (LittleFS) sang thẻ nhớ SD.
+- Tải lên, tải về, xóa, xem video và phát MP3 trực tiếp từ thẻ nhớ.
+- File gửi qua Telegram được lưu vào thẻ nhớ.
+- Cập nhật giao diện web, hiện dung lượng đã dùng của thẻ nhớ.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.2.2 (25/12/2026)
+- Bật điện trở kéo lên trong ESP32 cho chân MISO và CS của thẻ nhớ.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.2.4 (25/12/2026)
+- Thêm phép thử nối tắt GPIO15 và GPIO17 để kiểm tra đường truyền thẻ nhớ.
