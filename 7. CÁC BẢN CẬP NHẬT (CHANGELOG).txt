@@ -30,6 +30,17 @@ v4.0.0 (13/12/2026)
 v4.1.0 (13/12/2026)
 - Thêm nút Gaming: LED RGB đổi màu cầu vồng liên tục (tab Update).
 7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.0.0 (23/12/2026)
+- Kết nối Telegram Bot, nhập token và Chat ID trên web (tab WiFi Setup).
+- Chỉ nhận lệnh từ Chat ID đã cấp quyền.
+- Điều khiển LED RGB, Gaming, GPIO và xem thông tin hệ thống qua Telegram.
+- Thông báo IP khi ESP khởi động hoặc có WiFi trở lại.
+- Gửi file/video (tối đa 20MB) qua chat để lưu vào LittleFS.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.0.1 (23/12/2026)
+- Bot báo "Đang tải file" khi nhận file, báo mã lỗi nếu lưu thất bại.
+- Thông báo kết nối kèm mã khởi động để tìm lỗi ESP tự khởi động lại.
 v5.0.0 (24/12/2026)
 - Thêm tab Nhạc: gõ tên bài để phát MP3 trong LittleFS ra loa MAX98357A.
 - Có nút Phát, Dừng, chỉnh âm lượng, danh sách bài và tải MP3 lên.
@@ -40,4 +51,4 @@ v5.0.0 (24/12/2026)
 v5.0.0 (24/12/2026)
 - Thêm tab Nhạc: gõ tên bài để phát MP3 trong LittleFS ra loa MAX98357A.
 - Có nút Phát, Dừng, chỉnh âm lượng, danh sách bài và tải MP3 lên.
-- Chân loa: LRC=GPIO1, BCLK=GPIO2, DIN=GPIO42.
+- Chân loa: LRC=GPI04, BCLK=GPI05, DIN=GPIO6.
