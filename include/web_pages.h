@@ -106,11 +106,11 @@ button:active{transform:scale(.97)}
 
 <main id="t-fun" hidden>
 <section id="stage" hidden><h2 id="now"></h2><video id="player" controls playsinline></video></section>
-<section><h2>Tải video lên</h2>
+<section><h2>Tải file lên thẻ nhớ</h2>
 <label class="drop" id="drop">Kéo thả hoặc chọn file<br><input id="vf" type="file"></label>
 <progress id="vp" max="100" value="0" hidden></progress>
 <button class="main" id="bup">Tải lên</button></section>
-<section><h2>Thư viện</h2><small id="path"></small><div id="files"></div></section>
+<section><h2>Thư viện (thẻ nhớ SD)</h2><small id="path"></small><div id="files"></div></section>
 </main>
 
 <main id="t-music" hidden>
@@ -125,7 +125,7 @@ button:active{transform:scale(.97)}
 <button class="main" id="bxz">Lưu và kết nối</button>
 <p><small>Để trống rồi bấm Lưu để tắt.</small></p></section>
 <section><h2>Danh sách bài</h2><div id="songs"></div></section>
-<section><h2>Tải MP3 lên</h2>
+<section><h2>Tải MP3 lên thẻ nhớ</h2>
 <input id="mf" type="file" accept=".mp3">
 <progress id="mp" max="100" value="0" hidden></progress>
 <button class="main" id="bmup">Tải lên</button></section>
@@ -212,7 +212,9 @@ $('btg').onclick=()=>post('/api/tg',{token:$('tgt').value,chat:$('tgc').value});
 
 function stop(){const p=$('player');p.removeAttribute('src');p.load();$('stage').hidden=true}
 async function ls(p){
-  try{const d=await get('/api/ls?path='+encodeURIComponent(p)),box=$('files');
+  try{const r=await fetch('/api/ls?path='+encodeURIComponent(p)),box=$('files');
+    if(!r.ok){box.textContent=await r.text();return}
+    const d=await r.json();
     $('path').textContent=p;box.textContent='';
     const row=text=>{const r=el('div','',box);r.className='file';el('span',text,r);return r};
     if(p!='/')el('button','Lên thư mục trên',row('')).onclick=()=>ls(p.slice(0,p.lastIndexOf('/'))||'/');
@@ -226,8 +228,8 @@ async function ls(p){
       el('a','Tải về',r).href='/api/dl?path='+q;
       el('button','Xóa',r).onclick=async()=>{if(!confirm('Xóa '+f.n+'?'))return;stop();await post('/api/rm',{path:full});ls(p)};
     });
-    if(!box.children.length)el('p','Chưa có file nào. Hãy tải một video lên.',box);
-  }catch(e){say('Không đọc được thư mục','err')}
+    if(!box.children.length)el('p','Thẻ nhớ chưa có file nào.',box);
+  }catch(e){$('files').textContent='Không đọc được thẻ nhớ. Kiểm tra thẻ và dây nối.'}
 }
 
 function send(url,input,bar,done){
