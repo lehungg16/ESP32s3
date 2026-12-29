@@ -76,6 +76,7 @@ button:active{transform:scale(.97)}
 <button role="tab" data-t="wifi">WiFi Setup</button>
 <button role="tab" data-t="fun">Giải trí</button>
 <button role="tab" data-t="music">Nhạc</button>
+<button role="tab" data-t="ai">AI</button>
 <button role="tab" data-t="cmd">Lệnh</button>
 <button role="tab" data-t="update">Update</button>
 </nav>
@@ -131,6 +132,19 @@ button:active{transform:scale(.97)}
 <button class="main" id="bmup">Tải lên</button></section>
 </main>
 
+<main id="t-ai" hidden>
+<section><h2>Trò chuyện với Xiaozhi</h2>
+<p id="ais">Chưa kết nối</p><div id="ailog"></div>
+<input id="aiq" placeholder="Nhập tin nhắn">
+<button class="main" id="aisend">Gửi</button></section>
+<section><h2>Mở nhạc</h2>
+<input id="aim" placeholder="Tên bài hát">
+<button class="main" id="aiplay">Mở bài này</button></section>
+<section><h2>Thời tiết</h2>
+<input id="aic" value="Hanoi" aria-label="Thành phố">
+<button class="main" id="aiw">Xem thời tiết</button><p id="aiwo"></p></section>
+</main>
+
 <main id="t-cmd" hidden>
 <section><h2>Lệnh giả bàn phím</h2>
 <p><small>Cắm cổng USB-OTG của ESP32-S3 vào máy cần điều khiển (Windows).</small></p>
@@ -143,6 +157,8 @@ button:active{transform:scale(.97)}
 <p><small>Chân LED (đổi sang 38 nếu đèn không sáng)</small><select id="lp"><option>48</option><option>38</option></select></p>
 <div class="row"><button class="on" id="bled">Đặt màu</button><button id="bauto">Theo trạng thái</button><button id="boff">Tắt đèn</button><button id="bgame">Gaming</button></div></section>
 <section><h2>Chân GPIO</h2><div id="pins"></div></section>
+<section><h2>Nút điều khiển</h2>
+<div class="row"><button id="bres">RES</button><button id="bwifi">WiFi (BOOT)</button></div></section>
 <section><h2>Nạp firmware (OTA)</h2>
 <input id="fw" type="file" accept=".bin">
 <progress id="fp" max="100" value="0" hidden></progress>
@@ -260,6 +276,8 @@ $('bled').onclick=()=>led(0);
 $('bauto').onclick=()=>led(1);
 $('boff').onclick=()=>led(0,'000000');
 $('bgame').onclick=()=>led(2);
+$('bres').onclick=()=>{if(confirm('Khởi động lại ESP32?'))post('/api/reset',{})};
+$('bwifi').onclick=()=>post('/api/wifi',{});
 
 
 let list=[];
@@ -314,6 +332,23 @@ async function pins(){
     d.forEach(([p,v])=>{const b=el('button','IO'+p+(v?' bật':' tắt'),$('pins'));b.className=v?'on':'';
       b.onclick=async()=>{await post('/api/gpio',{pin:p,v:v?0:1});pins()}})}catch(e){}
 }
+async function aiState(){
+  try{const d=await get('/api/ai');$('ais').textContent=d.st;$('ailog').textContent='';
+    d.log.forEach(l=>el('p',l,$('ailog')))}catch(e){}
+}
+$('aisend').onclick=async()=>{const t=$('aiq').value.trim();if(!t)return;$('aiq').value='';
+  const m=t.normalize('NFC').match(/^(?:mở|phát)\s+(?:bài hát|bài|nhạc)\s+(.+)/i);if(m)return cmd('play?q='+encodeURIComponent(m[1]));
+  await post('/api/ai',{t:t},true);aiState()};
+$('aiq').onkeydown=e=>{if(e.key=='Enter')$('aisend').click()};
+$('aiplay').onclick=()=>{const q=$('aim').value.trim();if(q)cmd('play?q='+encodeURIComponent(q))};
+$('aiw').onclick=async()=>{const o=$('aiwo');o.textContent='Đang xem';
+  try{const g=await get('https://geocoding-api.open-meteo.com/v1/search?count=1&language=vi&name='+encodeURIComponent($('aic').value));
+    const p=g.results[0];
+    const w=(await get('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m')).current;
+    o.textContent=p.name+': '+w.temperature_2m+'°C, ẩm '+w.relative_humidity_2m+'%, mưa '+w.precipitation+' mm, gió '+w.wind_speed_10m+' km/h';
+  }catch(e){o.textContent='Không lấy được thời tiết (kiểm tra tên thành phố và mạng)'}
+};
+setInterval(()=>{if(!$('t-ai').hidden)aiState()},1500);
 show(location.hash.slice(1));
 info();ls('/');pins();
 </script></body></html>)HTML";
