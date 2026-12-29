@@ -69,3 +69,31 @@ v5.2.2 (25/12/2026)
 7. CÁC BẢN CẬP NHẬT (CHANGELOG)
 v5.2.4 (25/12/2026)
 - Thêm phép thử nối tắt GPIO15 và GPIO17 để kiểm tra đường truyền thẻ nhớ.
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.3.0 (27/12/2026)
+- Thêm nút RES (khởi động lại ESP) và nút WiFi (BOOT) ở tab Update.
+- Thêm lệnh Telegram /reset và /wifi, có nút bấm trên bàn phím bot.
+
+[update] Mục 2.1, thêm sau dòng 44:
+- Bật lại WiFi cấu hình bằng nút WiFi (BOOT) trên web hoặc lệnh `/wifi` trên Telegram.
+
+[update] Mục 2.5, thêm sau dòng 96 (trước mục 2.6):
+
+**Khởi động lại**
+- Nút RES ở tab Update để khởi động lại ESP32-S3.
+
+[update] Mục 2.8, thêm sau dòng 130:
+- Khởi động lại ESP bằng `/reset`.
+- Bật WiFi cấu hình bằng `/wifi`.
+
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.3.0 (28/12/2026)
+- Thêm tab AI: nhắn tin chữ với Xiaozhi, không dùng mic (thử nghiệm).
+- Mở nhạc trong thẻ nhớ theo tên bài.
+- Xem thời tiết theo tên thành phố (Open-Meteo).
+- Thêm file src/ai.cpp, src/ai.h.
+
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+v5.4.0 (28/12/2026)
+- LED RGB báo khi dùng AI: nháy tím lúc chờ, xanh ngọc lúc trả lời.
+- LED RGB nháy đổi màu khi đang phát nhạc.
