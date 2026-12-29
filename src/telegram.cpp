@@ -10,7 +10,7 @@ String safeName(const String& in);   // có sẵn trong main.cpp
 
 static const char* HOST = "https://api.telegram.org";
 static const char* KEYBOARD =
-  "{\"keyboard\":[[\"/info\",\"/pins\"],[\"/on\",\"/off\"],[\"/auto\",\"/game\"]],\"resize_keyboard\":true}";
+  "{\"keyboard\":[[\"/info\",\"/pins\"],[\"/on\",\"/off\"],[\"/auto\",\"/game\"],[\"/wifi\",\"/reset\"]],\"resize_keyboard\":true}";
 
 static String token, chatId;
 static TgHandler handler;

@@ -4,6 +4,12 @@
 #include <AudioFileSourceID3.h>
 #include <AudioGeneratorMP3.h>
 #include <AudioOutputI2S.h>
+#include <libopus/include/opus.h>
+
+// Giọng AI: hàng đợi các gói Opus, giải mã ở 24 kHz
+struct Voice { uint8_t* p; size_t n; };
+static QueueHandle_t vq;
+struct Speaker : AudioOutputI2S { int rate() { return hertz; } };
 
 static QueueHandle_t q;               // đường dẫn cần phát, rỗng = dừng
 static volatile int volume = 30;
@@ -19,7 +25,13 @@ static void setNow(const char* s) {
 
 // Phát nhạc ở task riêng để web không làm tiếng bị giật
 static void task(void*) {
-  AudioOutputI2S* out = new AudioOutputI2S();
+  Speaker* out = new Speaker();
+  int err, musicRate = 44100;
+  OpusDecoder* dec = opus_decoder_create(24000, 1, &err);
+  static int16_t pcm[2880];           // tối đa 120 ms
+  bool talking = false;
+  uint32_t tVoice = 0;
+  Voice v;
   out->SetPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
   out->SetOutputModeMono(true);
   AudioGeneratorMP3* mp3 = new AudioGeneratorMP3();
@@ -36,8 +48,9 @@ static void task(void*) {
   };
 
   for (;;) {
-    // Đang phát thì không chờ, đang rảnh thì ngủ đến khi có yêu cầu
-    if (xQueueReceive(q, path, mp3->isRunning() ? (paused ? pdMS_TO_TICKS(50) : 0) : portMAX_DELAY)) {
+    // Đang có việc thì không chờ, đang rảnh thì ngủ 5 ms
+    bool busy = (mp3->isRunning() && !paused && !talking) || uxQueueMessagesWaiting(vq);
+    if (xQueueReceive(q, path, busy ? 0 : pdMS_TO_TICKS(5))) {
       close();
       if (path[0]) {
         file = new AudioFileSourceSD(path);
@@ -46,6 +59,31 @@ static void task(void*) {
         if (mp3->begin(id3, out)) setNow(path);
         else close();
       }
+      if (talking) { out->begin(); out->SetRate(24000); }   // close() có thể đã tắt I2S
+    }
+    // Giọng AI được ưu tiên, nhạc tạm nhường rồi phát tiếp
+    if (xQueueReceive(vq, &v, 0)) {
+      if (!talking) {
+        talking = true;
+        musicRate = out->rate();
+        if (!mp3->isRunning()) out->begin();
+        out->SetRate(24000);
+      }
+      int n = dec ? opus_decode(dec, v.p, v.n, pcm, 2880, 0) : 0;
+      free(v.p);
+      out->SetGain(volume / 100.0f);
+      for (int i = 0; i < n; i++) {
+        int16_t s[2] = {pcm[i], pcm[i]};
+        for (int k = 0; k < 100 && !out->ConsumeSample(s); k++) vTaskDelay(1);
+      }
+      tVoice = millis();
+      continue;
+    }
+    if (talking) {
+      if (millis() - tVoice < 600) continue;   // chờ gói kế tiếp
+      talking = false;
+      if (mp3->isRunning()) out->SetRate(musicRate);
+      else out->stop();
     }
     if (mp3->isRunning() && !paused) {
       out->SetGain(volume / 100.0f);
@@ -57,7 +95,8 @@ static void task(void*) {
 
 void audioBegin() {
   q = xQueueCreate(1, 64);
-  xTaskCreatePinnedToCore(task, "audio", 12288, nullptr, 2, nullptr, 1);
+  vq = xQueueCreate(150, sizeof(Voice));
+  xTaskCreatePinnedToCore(task, "audio", 32768, nullptr, 2, nullptr, 1);
 }
 
 void audioPlay(const String& path) {
@@ -67,6 +106,14 @@ void audioPlay(const String& path) {
 }
 
 void audioStop() { audioPlay(""); }
+
+void audioVoice(const uint8_t* data, size_t len) {
+  if (!vq || !len) return;
+  Voice v = {(uint8_t*)ps_malloc(len), len};
+  if (!v.p) return;
+  memcpy(v.p, data, len);
+  if (!xQueueSend(vq, &v, 0)) free(v.p);
+}
 
 void audioPause(bool on) { paused = on; }
 

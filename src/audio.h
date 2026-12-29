@@ -16,4 +16,5 @@ void audioPause(bool on);              // true = tạm dừng, false = tiếp t�
 bool audioPaused();
 void audioVolume(int percent);        // 0..100
 int audioGetVolume();
+void audioVoice(const uint8_t* data, size_t len); // 1 gói Opus giọng nói AI
 String audioNow();                    // file đang phát, rỗng = không phát

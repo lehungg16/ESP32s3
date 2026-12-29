@@ -14,6 +14,7 @@
 #include "telegram.h"
 #include "audio.h"
 #include "xiaozhi.h"
+#include "ai.h"
 #include "sdcard.h"
 
 const char* AP_SSID = "ESP32S3-Setup";
@@ -412,6 +413,13 @@ void apiMcpSave() {
   reply(200, url.length() ? "Đã lưu, đang kết nối Xiaozhi" : "Đã tắt Xiaozhi");
 }
 
+// ---- Tab AI ----
+void apiAiState() { json(aiStateJson()); }
+void apiAiSend() {
+  if (!aiSend(server.arg("t"))) return reply(400, "Cần có WiFi và tin nhắn tối đa 200 byte");
+  reply(200, "Đã gửi");
+}
+
 void apiPassword() {
   String p = server.arg("p");
   if (p.length() < 6) return reply(400, "Mật khẩu cần ít nhất 6 ký tự");
@@ -419,6 +427,12 @@ void apiPassword() {
   prefs.putString("admin", p);
   reply(200, "Đã đổi mật khẩu");
 }
+
+// Bật lại WiFi cấu hình, giống giữ nút BOOT 10 giây
+void openSetupWifi() { forceAP = true; tForce = millis(); startAP(); }
+
+void apiReset() { reply(200, "Đang khởi động lại"); restartAt = millis() + 1000; }
+void apiWifi() { openSetupWifi(); reply(200, "Đã bật WiFi ESP32S3-Setup (192.168.4.1)"); }
 
 // Lưu token và Chat ID Telegram rồi khởi động lại
 void apiTg() {
@@ -444,6 +458,8 @@ String tgCommand(const String& t) {
     return "Đã đổi LED";
   }
   if (t == "/auto") { ledAuto = true; ledGaming = false; return "LED theo trạng thái"; }
+  if (t == "/reset") { restartAt = millis() + 3000; return "Đang khởi động lại"; }
+  if (t == "/wifi") { openSetupWifi(); return "Đã bật WiFi ESP32S3-Setup (192.168.4.1)"; }
   if (t == "/game") { ledAuto = false; ledGaming = true; return "Đã bật Gaming"; }
   if (t == "/pins") {
     String s;
@@ -484,7 +500,15 @@ void updateLed() {
   last = millis();
   bool blink = (millis() / 500) % 2;
   uint8_t r = 0, g = 0, b = 0;
+  bool off = !ledAuto && !ledGaming && !ledR && !ledG && !ledB;   // đã bấm Tắt đèn
   if (tButton) { if (blink) { r = 30; b = 30; } }
+  else if (!off && aiMode() == 1) { if ((millis() / 200) % 2) { r = 25; b = 40; } }   // chờ AI: nháy tím
+  else if (!off && aiMode() == 2) { g = 30; b = 30; }                                  // AI trả lời: xanh ngọc
+  else if (!off && audioNow().length() && !audioPaused()) {                            // nhạc: nháy đổi màu
+    static const uint8_t C[][3] = {{50,0,0},{40,25,0},{0,45,0},{0,30,40},{0,0,55},{40,0,35}};
+    uint32_t t = millis() / 150;
+    if (t % 2 == 0) { const uint8_t* c = C[(t / 2) % 6]; r = c[0]; g = c[1]; b = c[2]; }
+  }
   else if (ledGaming) {          // cầu vồng, khoảng 2 giây một vòng
     int h = (millis() / 3) % 768;
     int x = (h % 256) / 4;        // độ sáng tối đa 63
@@ -552,6 +576,7 @@ void setup() {
   cmdBegin();
   audioBegin();
   xiaozhiBegin();
+  aiBegin();
   prefs.begin("cfg", false);
   ssid = prefs.getString("ssid", "");
   pass = prefs.getString("pass", "");
@@ -581,6 +606,8 @@ void setup() {
   route("/api/pins", HTTP_GET, apiPins);
   route("/api/gpio", HTTP_POST, apiGpio);
   route("/api/led", HTTP_POST, apiLed);
+  route("/api/reset", HTTP_POST, apiReset);
+  route("/api/wifi", HTTP_POST, apiWifi);
   route("/api/pass", HTTP_POST, apiPassword);
   route("/api/tg", HTTP_POST, apiTg);
   route("/api/cmd", HTTP_POST, apiCmd);
@@ -598,6 +625,8 @@ void setup() {
   route("/api/music/pause", HTTP_GET, apiMusicPause);
   route("/api/music/resume", HTTP_GET, apiMusicResume);
   route("/api/music/volume", HTTP_GET, apiMusicVolume);
+  route("/api/ai", HTTP_GET, apiAiState);
+  route("/api/ai", HTTP_POST, apiAiSend);
   server.on("/api/up", HTTP_POST, []() {
     if (!allowed()) return server.requestAuthentication();
     if (upOk) reply(200, "Tải lên xong");
@@ -625,6 +654,7 @@ void setup() {
 
 void loop() {
   xiaozhiLoop();
+  aiLoop();
   if (apOn) dns.processNextRequest();
   server.handleClient();
   manageWifi();
