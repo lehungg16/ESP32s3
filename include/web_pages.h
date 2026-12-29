@@ -7,26 +7,30 @@ const char INDEX_HTML[] PROGMEM = R"HTML(<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP32-S3</title>
 <style>
-:root{--bg:#edf2f4;--card:#fff;--fg:#10232b;--mute:#566b74;--line:#d3dfe3;--ac:#0b7a75;--on:#fff;--soft:#e4f2f1;--ok:#12a150;--bad:#d93654;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#08161b;--card:#10242b;--fg:#e4f1f2;--mute:#93adb4;--line:#234049;--ac:#3fd0c0;--on:#05201d;--soft:#163139;--ok:#3ddc84;--bad:#ff6b84}}
-*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#121620;--panel2:#171d29;--line:#252d3b;--text:#edf2fa;--muted:#929daf;--blue:#6c8cff;--cyan:#62d6d0;--green:#55d69a;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:10px 14px;transition:.18s}button:hover{border-color:#53658a;transform:translateY(-1px)}button.primary{background:linear-gradient(135deg,#6687ff,#7968ed);border:0;color:white;font-weight:650}button.ghost{background:transparent}input,textarea,select{width:100%;background:#0e131c;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6c8cff20}
+.app{min-height:100vh}.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;width:258px;background:#0e121a;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;transition:width .25s,transform .25s}.brand{display:flex;align-items:center;gap:11px;padding:5px 9px 25px;font-weight:800;font-size:18px;white-space:nowrap}.brand-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#6d8cff,#59d5cc);display:grid;place-items:center;color:#08101d;font-weight:900}.nav-label{padding:13px 11px 7px;color:#687489;font-size:11px;text-transform:uppercase;letter-spacing:1.3px}.nav button{display:flex;align-items:center;gap:13px;width:100%;padding:11px 12px;margin:3px 0;text-align:left;border:1px solid transparent;background:transparent;color:#aab4c5}.nav button[aria-selected=true]{background:#202a40;border-color:#2d3b5a;color:#fff}.nav .ico{width:21px;text-align:center;font-size:17px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;color:var(--muted);font-size:12px}.main{margin-left:258px;min-height:100vh;transition:margin-left .25s}.topbar{height:70px;position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:15px;padding:0 28px;background:#0b0d12ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.hamb{width:42px;height:42px;padding:0;font-size:21px;background:var(--panel)}.page-title{font-size:17px;font-weight:700}.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #55d69a88}.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#283650;color:#a9c2ff;font-weight:700}
+.content{max-width:1250px;margin:auto;padding:28px}.view{display:none}.view.active{display:block}.heading{margin:0 0 6px;font-size:25px;letter-spacing:-.5px}.sub{margin:0 0 24px;color:var(--muted)}.grid{display:grid;gap:18px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}.card h3{margin:0 0 5px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.hero{padding:28px;border-radius:20px;background:radial-gradient(circle at 85% 20%,#5c7bff55,transparent 35%),linear-gradient(115deg,#18233a,#172c37);border:1px solid #34445c;margin-bottom:18px}.hero h2{font-size:30px;line-height:1.2;margin:0 0 9px}.hero p{color:#bdc9dc;margin:0 0 20px}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.quick .card{cursor:pointer}.quick .symbol{font-size:22px;margin-bottom:12px}.quick strong{display:block}.quick span{font-size:12px;color:var(--muted)}
+/* chat */
+.chat-shell{height:calc(100vh - 126px);min-height:570px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.chat-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.bot-avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#6d8cff,#57d4cb);display:grid;place-items:center;color:#08111e;font-size:20px}.chat-head strong{display:block}.chat-head .small{display:block}.chat-actions{margin-left:auto}.messages{flex:1;overflow:auto;padding:24px clamp(14px,5vw,70px);display:flex;flex-direction:column;gap:18px}.message{display:flex;gap:10px;max-width:82%;align-items:flex-end}.message.user{align-self:flex-end;flex-direction:row-reverse}.bubble{padding:12px 15px;border:1px solid var(--line);background:#1a2230;border-radius:16px 16px 16px 5px;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#344b83;border-color:#435f9e;border-radius:16px 16px 5px 16px}.msg-avatar{width:29px;height:29px;flex:none;border-radius:10px;background:#25334a;display:grid;place-items:center;font-size:13px}.user .msg-avatar{background:#3d568e}.msg-time{font-size:10px;color:#8995a8;margin-top:5px}.composer{padding:15px 18px 18px;border-top:1px solid var(--line);background:#10151e}.compose-wrap{display:flex;gap:10px;align-items:flex-end;background:#0c1119;border:1px solid #303b4d;border-radius:15px;padding:8px}.compose-wrap textarea{resize:none;border:0;box-shadow:none;background:transparent;min-height:45px;max-height:130px;padding:10px}.compose-wrap button{height:43px;min-width:45px;padding:8px}.hint{text-align:center;color:#758196;font-size:11px;margin-top:8px}
+/* weather + firmware */
+.weather-card{background:radial-gradient(circle at 90% 10%,#62d6d033,transparent 38%),linear-gradient(145deg,#17263a,#172d36)}.weather-main{display:flex;align-items:center;gap:18px;margin:18px 0}.weather-icon{font-size:48px}.temp{font-size:42px;font-weight:750;line-height:1}.weather-meta{display:flex;gap:20px;flex-wrap:wrap;color:#b6c3d5;font-size:12px}.field{margin:13px 0}.field label{display:block;font-size:12px;color:#aab5c7;margin-bottom:7px}.file-drop{border:1px dashed #46536a;border-radius:14px;padding:25px 15px;text-align:center;background:#0e141e}.file-drop input{margin-top:12px;padding:8px}.progress{height:7px;background:#252d3b;border-radius:20px;overflow:hidden;margin:14px 0}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}.device-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}.device-row:last-child{border:0}.device-icon{width:42px;height:42px;display:grid;place-items:center;background:#202a3b;border-radius:13px;font-size:20px}.device-info{flex:1;min-width:0}.device-info strong{display:block}.pill{font-size:11px;padding:4px 8px;border-radius:30px;background:#183a30;color:#6fe0ad}.pill.off{background:#38252c;color:#ff91a0}.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{background:#0e141e;padding:12px;border-radius:12px}.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:var(--muted)}.toast{position:fixed;right:22px;bottom:22px;background:#202a3a;border:1px solid #3a4b68;padding:12px 17px;border-radius:12px;box-shadow:0 15px 45px #0008;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1;transform:none}
+.collapsed .sidebar{width:76px}.collapsed .brand{padding-left:6px}.collapsed .brand-name,.collapsed .nav-label,.collapsed .nav button .nav-text,.collapsed .side-bottom{display:none}.collapsed .nav button{justify-content:center;padding:13px 5px}.collapsed .main{margin-left:76px}
+@media(max-width:850px){.sidebar{transform:translateX(-100%);width:258px}.main{margin-left:0}.mobile-open .sidebar{transform:translateX(0)}.collapsed .sidebar{width:258px}.collapsed .main{margin-left:0}.collapsed .brand-name,.collapsed .nav-label,.collapsed .nav button .nav-text,.collapsed .side-bottom{display:initial}.collapsed .nav button{justify-content:flex-start;padding:11px 12px}.grid.two,.grid.three{grid-template-columns:1fr}.quick{grid-template-columns:repeat(2,1fr)}.content{padding:20px 14px}.topbar{padding:0 14px}.chat-shell{height:calc(100vh - 110px);min-height:520px}.message{max-width:95%}}
+@media(min-width:851px){.mobile-open .sidebar{transform:none}}
+@media(max-width:450px){.quick{grid-template-columns:1fr 1fr}.hero{padding:21px}.hero h2{font-size:25px}.status{display:none}.topbar{height:62px}}
+:root{--card:var(--panel);--fg:var(--text);--mute:var(--muted);--ac:var(--blue);--on:#fff;--soft:var(--panel2);--ok:var(--green);--bad:var(--red)}
+.main{margin-left:258px}
+input[type=color]{width:4rem}
+input,select{margin-bottom:8px}
+button.on{background:var(--blue);color:#fff}
+.content section{margin-bottom:18px}
+.content h2{margin:0 0 12px;font-size:16px}
+.hero h2{font-size:28px}
+#dot{width:36px;height:36px;border-radius:50%;background:var(--led,#ffb020);box-shadow:0 0 16px var(--led,#ffb020)}
+@media(max-width:850px){.main{margin-left:0}}
 [hidden]{display:none!important}
-body{margin:0 auto;max-width:42rem;padding:1rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-header{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.2rem;border-radius:20px;background:linear-gradient(135deg,#1b2450,#312a6e);color:#fff}
-#dot{width:2.6rem;height:2.6rem;flex:none;border-radius:8px;border:3px solid #e9e9f2;background:var(--led,#ffb020);box-shadow:0 0 22px 4px var(--led,#ffb020)}
-h1{margin:0;font-size:1.5rem;letter-spacing:-.02em}
-header p{margin:0;color:#c9cdf5;font-size:.9rem}
-nav{position:sticky;top:0;z-index:2;display:flex;gap:.3rem;margin:.8rem 0;padding:.3rem;background:var(--card);border-radius:14px}
-nav button{flex:1;border:0;background:none;color:var(--mute)}
-nav button[aria-selected=true]{background:var(--ac);color:var(--on)}
-section{background:var(--card);border-radius:18px;padding:1.1rem;margin-bottom:.8rem}
-h2{margin:0 0 .7rem;font-size:1.05rem}
-input,select,button{font:inherit;border-radius:10px;padding:.6rem .8rem;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-input:not([type=color]):not([type=file]),select{width:100%;margin-bottom:.55rem}
-button{cursor:pointer;font-weight:600}
-button.main{background:var(--ac);border-color:var(--ac);color:var(--on);width:100%}
-button.on{background:var(--ac);color:var(--on)}
-:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 #info{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem}
 #info div{background:var(--soft);border-radius:12px;padding:.55rem .75rem;word-break:break-word}
 small{display:block;color:var(--mute)}
@@ -44,16 +48,6 @@ progress{width:100%;accent-color:var(--ac)}
 #col{width:4rem;height:2.8rem;padding:.2rem}
 .sw{width:2.8rem;height:2.8rem;border:0;border-radius:50%}
 #pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.4rem}
-header{background:linear-gradient(135deg,#06343a,#0b5f5c);border-bottom:4px solid #d9a441}
-#dot{border-radius:50%}
-section{border:1px solid var(--line)}
-h2{padding-bottom:.55rem;border-bottom:1px solid var(--line)}
-nav{border:1px solid var(--line);box-shadow:0 6px 16px -10px #0008;overflow-x:auto}
-nav button{padding:.55rem .4rem;white-space:nowrap}
-input,select{background:var(--bg)}
-button{transition:transform .1s,filter .15s}
-button:hover{filter:brightness(1.08)}
-button:active{transform:scale(.97)}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:1rem;background:#0009;z-index:9}
 .box{width:min(19rem,100%);padding:1.6rem 1.2rem 1.2rem;border-radius:24px;background:var(--card);text-align:center;box-shadow:0 20px 50px #0007;animation:pop .25s ease-out}
 .box svg{width:6rem;height:6rem;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke:var(--c)}
@@ -70,20 +64,68 @@ button:active{transform:scale(.97)}
 @keyframes draw{from{stroke-dashoffset:100;opacity:0}to{stroke-dashoffset:0;opacity:1}}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 @media(prefers-reduced-motion:reduce){.box,.box *{animation-duration:.01s!important;animation-delay:0s!important}.load .ring{animation:turn 2s linear infinite!important}}
+.pick{cursor:pointer}.tag{margin-left:auto;font-size:12px;padding:4px 9px;border-radius:99px;background:#ff718522;color:var(--red)}.tag.up{background:#55d69a22;color:var(--green)}
+#msg{inset:auto;top:74px;right:12px;padding:0;background:none}
+.box{width:18rem;max-width:calc(100vw - 24px);display:grid;grid-template-columns:2rem 1fr;column-gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;text-align:left}
+.box svg{width:2rem;height:2rem;grid-row:span 2}.box h3{margin:0;font-size:14px}.box p{margin:0;font-size:12px}
+.box button{grid-column:2;width:auto;justify-self:end;padding:3px 10px;font-size:12px}.box.ok button,.box.info button{display:none}
+.device-action{min-height:96px}
+@media(max-width:850px){.grid.two,.grid.three{grid-template-columns:1fr}}
 </style></head><body>
-<header><div id="dot"></div><div><h1>ESP32-S3</h1><p id="head">Đang đọc trạng thái</p></div></header>
-<nav role="tablist">
-<button role="tab" data-t="wifi">WiFi Setup</button>
-<button role="tab" data-t="fun">Giải trí</button>
-<button role="tab" data-t="music">Nhạc</button>
-<button role="tab" data-t="ai">AI</button>
-<button role="tab" data-t="cmd">Lệnh</button>
-<button role="tab" data-t="update">Update</button>
+<div class="app" id="app">
+<aside class="sidebar">
+<div class="brand"><div class="brand-mark">X</div><span class="brand-name">ESP32s3</span></div>
+<div class="nav-label">Không gian làm việc</div>
+<nav class="nav">
+<button data-t="home"><span class="ico">⌂</span><span class="nav-text">Tổng quan</span></button>
+<button data-t="ai"><span class="ico">▤</span><span class="nav-text">Trò chuyện với Xiaozhi</span></button>
 </nav>
-
-<main id="t-wifi">
-<section><h2>Thông tin hệ thống</h2><div id="info"></div></section>
-<section><h2>WiFi và IP</h2>
+<div class="nav-label">Đa phương tiện</div>
+<nav class="nav">
+<button data-t="flash"><span class="ico">▤</span><span class="nav-text">Thư viện Flash</span></button>
+<button data-t="fun"><span class="ico">▧</span><span class="nav-text">Thư viện SD</span></button>
+</nav>
+<div class="nav-label">Quản lý</div>
+<nav class="nav">
+<button data-t="wifi"><span class="ico">▣</span><span class="nav-text">Thiết bị</span></button>
+<button data-t="cmd"><span class="ico">⌁</span><span class="nav-text">USB</span></button>
+<button data-t="update"><span class="ico">⇧</span><span class="nav-text">Firmware &amp; OTA</span></button>
+</nav>
+</aside>
+<div class="main">
+<header class="topbar"><button class="hamb ghost" id="toggleSide" aria-label="Đóng hoặc mở thanh bên">☰</button><div class="page-title" id="ptitle">Tổng quan</div><div class="top-right"><div class="status" id="head">Đang đọc trạng thái</div><div id="dot"></div></div></header>
+<main class="content" id="t-home">
+<div class="hero"><h2>Xin chào! 👋<br>Chào mừng đến ESP32s3</h2><p>Trò chuyện, nghe nhạc và điều khiển thiết bị ngay trên trình duyệt.</p></div>
+<div class="quick">
+<div class="card" onclick="show('ai')"><div class="symbol">💬</div><strong>Trò chuyện AI</strong><span>Nhắn với Xiaozhi</span></div>
+<div class="card" onclick="show('fun')"><div class="symbol">📂</div><strong>Thư viện SD</strong><span>Ảnh, video, tệp</span></div>
+<div class="card" onclick="show('wifi')"><div class="symbol">📟</div><strong>Thiết bị</strong><span>WiFi, Telegram, đèn</span></div>
+<div class="card" onclick="show('update')"><div class="symbol">📦</div><strong>Firmware &amp; OTA</strong><span>Nạp firmware</span></div>
+</div>
+</main>
+<main class="content" id="t-wifi" hidden>
+<div class="grid two">
+<div>
+<section class="card"><h2>Danh sách thiết bị</h2>
+<div class="device-row pick" tabindex="0" role="button" data-p="p-xz"><div class="device-icon">📟</div><div class="device-info"><strong>Thiết bị Xiaozhi</strong><span class="small">Nhấn để xem mã và khóa</span></div></div>
+<div class="device-row pick" tabindex="0" role="button" data-p="p-net"><div class="device-icon">📡</div><div class="device-info"><strong>Kết nối mạng</strong><span class="small">Xem thông tin, kết nối WiFi</span></div><span class="tag" id="ntag">Đang đọc</span></div>
+<div class="device-row pick" tabindex="0" role="button" data-p="p-tg"><div class="device-icon">＋</div><div class="device-info"><strong>Thêm Telegram</strong><span class="small">Lưu token bot và Chat ID</span></div></div>
+</section>
+<div id="p-xz" hidden>
+<section class="card"><h2>Mã thiết bị Xiaozhi</h2>
+<p>Device-Id: <b id="xmac">...</b></p>
+<p id="xcode">Bấm nút để lấy mã</p>
+<button class="primary" id="bcode">Lấy mã kích hoạt</button>
+</section>
+<section class="card"><h2>Xiaozhi MCP</h2>
+<p id="xzs">Đang đọc trạng thái</p>
+<input id="xzu" type="password" placeholder="Dán MCP endpoint (wss://...)">
+<button class="primary" id="bxz">Lưu và kết nối</button>
+<p><small>Để trống rồi bấm Lưu để tắt.</small></p></section>
+</div>
+<div id="p-net" hidden>
+<section class="card"><h2>Thông tin hệ thống</h2><div id="info"></div></section>
+<section class="card"><h2>WiFi và IP</h2>
 <select id="nets"><option value="">Bấm Quét để tìm mạng</option></select>
 <p><button id="bscan">Quét WiFi</button></p>
 <input id="ssid" placeholder="Tên WiFi">
@@ -95,78 +137,107 @@ button:active{transform:scale(.97)}
 <input id="mask" value="255.255.255.0" aria-label="Subnet mask">
 <input id="dns" value="8.8.8.8" aria-label="DNS">
 </div>
-<button class="main" id="bsave">Lưu và kết nối</button></section>
-<section><h2>Mật khẩu quản trị</h2>
-<input id="np" type="password" placeholder="Mật khẩu mới, ít nhất 6 ký tự">
-<button class="main" id="bpw">Đổi mật khẩu</button></section>
-<section><h2>Telegram Bot</h2>
+<button class="primary" id="bsave">Lưu và kết nối</button></section>
+</div>
+<div id="p-tg" hidden>
+<section class="card"><h2>Telegram Bot</h2>
 <input id="tgt" type="password" placeholder="Token (để trống nếu giữ token cũ)">
 <input id="tgc" placeholder="Chat ID">
-<button class="main" id="btg">Lưu Telegram</button></section>
+<button class="primary" id="btg">Lưu Telegram</button></section>
+</div>
+</div>
+<div>
+<section class="card"><h3>🎨 Đèn LED RGB</h3>
+<div style="display:flex;align-items:center;gap:16px;margin:18px 0"><div id="ledPreview" style="width:76px;height:76px;border-radius:50%;background:#2563eb;box-shadow:0 0 28px #2563eb88;border:5px solid #ffffff18"></div>
+<div><strong id="ledHex">#2563EB</strong><div class="small" id="ledMode">Màu tùy chỉnh</div></div></div>
+<div class="field"><label>Chọn màu</label><input type="color" id="col" value="#2563eb" style="width:100%;height:48px;padding:5px"></div>
+<div class="row">
+<button class="swatch" data-color="#ff3b5c" style="background:#ff3b5c;width:34px;height:34px;padding:0" aria-label="Đỏ"></button>
+<button class="swatch" data-color="#22c55e" style="background:#22c55e;width:34px;height:34px;padding:0" aria-label="Xanh lá"></button>
+<button class="swatch" data-color="#3b82f6" style="background:#3b82f6;width:34px;height:34px;padding:0" aria-label="Xanh dương"></button>
+<button class="swatch" data-color="#a855f7" style="background:#a855f7;width:34px;height:34px;padding:0" aria-label="Tím"></button>
+<button class="swatch" data-color="#facc15" style="background:#facc15;width:34px;height:34px;padding:0" aria-label="Vàng"></button>
+<button class="swatch" data-color="#ffffff" style="background:#ffffff;width:34px;height:34px;padding:0" aria-label="Trắng"></button>
+</div>
+<div class="field"><label>Độ sáng <span id="brightnessValue">30%</span></label><input type="range" id="ledBrightness" min="0" max="100" value="30"></div>
+<div class="field"><label>Chân LED</label><select id="lp"><option>48</option><option>38</option></select></div>
+<div class="row"><button class="primary" id="bled">Áp dụng màu</button><button id="boff">Tắt đèn</button><button id="bgame">Gaming / RGB</button><button id="bauto">Theo trạng thái</button></div></section>
+</div>
+</div>
+<section class="card"><h3>🎛️ Nút điều khiển</h3>
+<div class="grid three" style="margin-top:16px">
+<button class="device-action" id="bres">↻<br><strong>Khởi động lại</strong><span class="small" style="display:block">Restart</span></button>
+<button class="device-action" id="bwifi">⌁<br><strong>Kết nối Wi-Fi</strong><span class="small" style="display:block">Wi-Fi / BOOT</span></button>
+<button class="device-action" id="bfac">⟲<br><strong>Đặt lại</strong><span class="small" style="display:block">Reset</span></button>
+</div>
+<div class="device-row" style="margin-top:15px"><div class="device-icon">●</div><div class="device-info"><strong>Trạng thái nút</strong><span class="small" id="buttonStatus">Chưa có thao tác</span></div></div></section>
+<section class="card"><h2>Chân GPIO</h2><div id="pins"></div></section>
+<section class="card"><h2>Mật khẩu quản trị</h2>
+<input id="np" type="password" placeholder="Mật khẩu mới, ít nhất 6 ký tự">
+<button class="primary" id="bpw">Đổi mật khẩu</button></section>
 </main>
 
-<main id="t-fun" hidden>
-<section id="stage" hidden><h2 id="now"></h2><video id="player" controls playsinline></video></section>
-<section><h2>Tải file lên thẻ nhớ</h2>
-<label class="drop" id="drop">Kéo thả hoặc chọn file<br><input id="vf" type="file"></label>
-<progress id="vp" max="100" value="0" hidden></progress>
-<button class="main" id="bup">Tải lên</button></section>
-<section><h2>Thư viện (thẻ nhớ SD)</h2><small id="path"></small><div id="files"></div></section>
+<section class="card content" id="stage" hidden><h2 id="now"></h2><video id="player" controls playsinline></video></section>
+<main class="content" id="t-flash" hidden>
+<section class="card"><h2>Tải file lên Flash</h2>
+<label class="drop">Chọn file<br><input id="ff" type="file"></label>
+<progress id="fp_" max="100" value="0" hidden></progress>
+<button class="primary" id="fb">Tải lên</button>
+</section>
+<section class="card"><h2>Thư viện Flash</h2>
+<small id="fpath"></small><div id="ffiles"></div>
+</section>
 </main>
 
-<main id="t-music" hidden>
-<section><h2>Gọi nhạc</h2>
-<input id="mq" placeholder="Gõ tên bài rồi bấm Phát">
-<div class="row"><button class="on" id="mplay">Phát</button><button id="mpause">Tạm dừng</button><button id="mresume">Tiếp tục</button><button id="mstop">Dừng</button></div>
-<p id="mnow">Chưa phát bài nào</p>
-<small>Âm lượng</small><input id="mvol" type="range" min="0" max="100" value="30" style="width:100%"></section>
-<section><h2>Xiaozhi MCP</h2>
-<p id="xzs">Đang đọc trạng thái</p>
-<input id="xzu" type="password" placeholder="Dán MCP endpoint (wss://...)">
-<button class="main" id="bxz">Lưu và kết nối</button>
-<p><small>Để trống rồi bấm Lưu để tắt.</small></p></section>
-<section><h2>Danh sách bài</h2><div id="songs"></div></section>
-<section><h2>Tải MP3 lên thẻ nhớ</h2>
-<input id="mf" type="file" accept=".mp3">
-<progress id="mp" max="100" value="0" hidden></progress>
-<button class="main" id="bmup">Tải lên</button></section>
+<main class="content" id="t-fun" hidden>
+<section class="card"><h2>Tải file lên thẻ SD</h2>
+<label class="drop">Chọn file<br><input id="sf" type="file"></label>
+<progress id="sp" max="100" value="0" hidden></progress>
+<button class="primary" id="sb">Tải lên</button>
+</section>
+<section class="card"><h2>Loa trên mạch</h2><div class="row"><button id="mstop">Dừng phát</button><span class="small">Âm lượng</span></div><input id="mvol" type="range" min="0" max="100" value="30"></section>
+<section class="card"><h2>Thư viện thẻ SD</h2>
+<small id="path"></small><div id="files"></div>
+</section>
 </main>
 
-<main id="t-ai" hidden>
-<section><h2>Trò chuyện với Xiaozhi</h2>
-<p id="ais">Chưa kết nối</p><div id="ailog"></div>
-<input id="aiq" placeholder="Nhập tin nhắn">
-<button class="main" id="aisend">Gửi</button></section>
-<section><h2>Mở nhạc</h2>
-<input id="aim" placeholder="Tên bài hát">
-<button class="main" id="aiplay">Mở bài này</button></section>
-<section><h2>Thời tiết</h2>
-<input id="aic" value="Hanoi" aria-label="Thành phố">
-<button class="main" id="aiw">Xem thời tiết</button><p id="aiwo"></p></section>
+<main class="content" id="t-ai" hidden>
+<div class="chat-shell">
+<div class="chat-head"><div class="bot-avatar">✦</div><div><strong>Xiaozhi Assistant</strong><span class="small" id="ais">Chưa kết nối</span></div></div>
+<div class="messages" id="ailog"></div>
+<div class="composer"><div class="compose-wrap"><textarea id="aiq" rows="1" placeholder="Nhập tin nhắn cho Xiaozhi..."></textarea><button class="primary" id="aisend" aria-label="Gửi">➤</button></div></div>
+</div>
 </main>
 
-<main id="t-cmd" hidden>
-<section><h2>Lệnh giả bàn phím</h2>
-<p><small>Cắm cổng USB-OTG của ESP32-S3 vào máy cần điều khiển (Windows).</small></p>
-<div id="cmds" style="display:grid;gap:.5rem"></div></section>
+<main class="content" id="t-cmd" hidden>
+<div class="grid two">
+<section class="card"><h2>🔌 Lệnh bàn phím USB</h2>
+<p class="small">Cắm cổng USB-OTG vào máy Windows cần điều khiển.</p>
+<div id="cmds" style="display:grid;gap:8px"></div>
+</section>
+<section class="card"><h2>📋 Nhật ký USB</h2>
+<div id="ulog" class="small"></div>
+<button id="uclear">Xóa lịch sử</button>
+</section>
+</div>
 </main>
 
-<main id="t-update" hidden>
-<section><h2>Đèn LED RGB</h2>
-<div class="row" id="sws"><input id="col" type="color" value="#001e00" aria-label="Màu LED"></div>
-<p><small>Chân LED (đổi sang 38 nếu đèn không sáng)</small><select id="lp"><option>48</option><option>38</option></select></p>
-<div class="row"><button class="on" id="bled">Đặt màu</button><button id="bauto">Theo trạng thái</button><button id="boff">Tắt đèn</button><button id="bgame">Gaming</button></div></section>
-<section><h2>Chân GPIO</h2><div id="pins"></div></section>
-<section><h2>Nút điều khiển</h2>
-<div class="row"><button id="bres">RES</button><button id="bwifi">WiFi (BOOT)</button></div></section>
-<section><h2>Nạp firmware (OTA)</h2>
+<main class="content" id="t-update" hidden>
+<div class="grid two">
+<section class="card"><h2>Nạp firmware (OTA)</h2>
 <input id="fw" type="file" accept=".bin">
 <progress id="fp" max="100" value="0" hidden></progress>
-<button class="main" id="bota">Nạp firmware</button></section>
+<button class="primary" id="bota">Nạp firmware</button></section>
+<section class="card"><h2>📋 Lịch sử nạp</h2>
+<div id="hist" class="small">Chưa có hoạt động nào.</div>
+</section>
+</div>
 </main>
+
+</div></div>
 <div id="msg" hidden><div class="box" id="mbox" role="alertdialog" aria-labelledby="mh" aria-describedby="mt">
 <svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ring" cx="48" cy="48" r="42"/><path class="mark" id="mk" pathLength="100"/></svg>
-<h3 id="mh"></h3><p id="mt" aria-live="polite"></p><button class="main" id="mx"></button></div></div>
+<h3 id="mh"></h3><p id="mt" aria-live="polite"></p><button class="primary" id="mx"></button></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -191,13 +262,17 @@ $('mx').onclick=hide;
 $('msg').onclick=e=>{if(e.target==$('msg')&&!$('mbox').classList.contains('load'))hide()};
 function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.appendChild(e);return e}
 
+$('toggleSide').onclick=()=>$('app').classList.toggle(innerWidth<=850?'mobile-open':'collapsed');
 const tabs=document.querySelectorAll('nav button');
 function show(t){
-  if(!$('t-'+t))t='wifi';
+  if(!$('t-'+t))t='home';
+  $('app').classList.remove('mobile-open');
   tabs.forEach(b=>{b.setAttribute('aria-selected',b.dataset.t==t);$('t-'+b.dataset.t).hidden=b.dataset.t!=t});
-  if(t!='fun')$('player').pause();
+  $('ptitle').textContent=document.querySelector('nav [data-t='+t+'] .nav-text').textContent;
   history.replaceState(null,'','#'+t);
-  if(t=='music')songs();
+  stop();
+  if(t=='flash')ls('/',1);
+  if(t=='fun')ls('/');
 }
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
 
@@ -205,6 +280,7 @@ async function info(){
   try{const d=await get('/api/info');$('info').textContent='';
     for(const k in d){const c=el('div','',$('info'));el('small',k,c);el('span',d[k],c)}
     const s=d['Trạng thái'];
+    $('xmac').textContent=d.MAC;$('ntag').textContent=s;$('ntag').className='tag'+(s=='Đã kết nối'?' up':'');
     $('head').textContent=s+(d.IP!='-'?' tại '+d.IP:'');
     document.body.style.setProperty('--led',s=='Đã kết nối'?'#2ee59d':s=='Kết nối thất bại'?'#ff5470':'#ffb020');
   }catch(e){$('head').textContent='Mất kết nối với ESP';document.body.style.setProperty('--led','#ff5470')}
@@ -227,25 +303,27 @@ $('bpw').onclick=()=>post('/api/pass',{p:$('np').value});
 $('btg').onclick=()=>post('/api/tg',{token:$('tgt').value,chat:$('tgc').value});
 
 function stop(){const p=$('player');p.removeAttribute('src');p.load();$('stage').hidden=true}
-async function ls(p){
-  try{const r=await fetch('/api/ls?path='+encodeURIComponent(p)),box=$('files');
+async function ls(p,fl){
+  const box=$(fl?'ffiles':'files'),m=fl?'&fs=flash':'';
+  try{const r=await fetch('/api/ls?path='+encodeURIComponent(p)+m);
     if(!r.ok){box.textContent=await r.text();return}
     const d=await r.json();
-    $('path').textContent=p;box.textContent='';
+    $(fl?'fpath':'path').textContent=p;box.textContent='';
     const row=text=>{const r=el('div','',box);r.className='file';el('span',text,r);return r};
-    if(p!='/')el('button','Lên thư mục trên',row('')).onclick=()=>ls(p.slice(0,p.lastIndexOf('/'))||'/');
+    if(p!='/')el('button','Lên thư mục trên',row('')).onclick=()=>ls(p.slice(0,p.lastIndexOf('/'))||'/',fl);
     d.filter(f=>f.n!='_upload.tmp').forEach(f=>{
-      const full=(p=='/'?'':p)+'/'+f.n,q=encodeURIComponent(full);
-      if(f.d){el('button','Mở',row(f.n+'/')).onclick=()=>ls(full);return}
+      const full=(p=='/'?'':p)+'/'+f.n,q=encodeURIComponent(full)+m;
+      if(f.d){el('button','Mở',row(f.n+'/')).onclick=()=>ls(full,fl);return}
       const r=row(f.n);el('small',(f.s/1048576).toFixed(2)+' MB',r.firstChild);
-      if(/\.(mp4|webm)$/i.test(f.n))el('button','Xem',r).onclick=()=>{
-        $('stage').hidden=false;$('now').textContent=f.n;$('player').src='/api/video?path='+q;
+      const open=()=>{$('stage').hidden=false;$('now').textContent=f.n;$('player').src='/api/video?path='+q;
         $('player').play().catch(()=>{});scrollTo({top:0,behavior:'smooth'})};
+      if(/\.(mp4|webm)$/i.test(f.n))el('button','Xem video',r).onclick=open;
+      if(/\.mp3$/i.test(f.n))el('button','Phát nhạc',r).onclick=fl?open:()=>post('/api/play',{path:full});
       el('a','Tải về',r).href='/api/dl?path='+q;
-      el('button','Xóa',r).onclick=async()=>{if(!confirm('Xóa '+f.n+'?'))return;stop();await post('/api/rm',{path:full});ls(p)};
+      el('button','Xóa',r).onclick=async()=>{if(!confirm('Xóa '+f.n+'?'))return;stop();await post('/api/rm'+(fl?'?fs=flash':''),{path:full});ls(p,fl)};
     });
-    if(!box.children.length)el('p','Thẻ nhớ chưa có file nào.',box);
-  }catch(e){$('files').textContent='Không đọc được thẻ nhớ. Kiểm tra thẻ và dây nối.'}
+    if(!box.children.length)el('p','Chưa có file nào.',box);
+  }catch(e){box.textContent='Không đọc được bộ nhớ'}
 }
 
 function send(url,input,bar,done){
@@ -259,70 +337,39 @@ function send(url,input,bar,done){
   x.onerror=()=>{b.hidden=true;say('Mất kết nối, hãy thử lại','err')};
   x.send(f);
 }
-$('bup').onclick=()=>send('/api/up','vf','vp',()=>ls('/'));
-$('bota').onclick=()=>send('/update','fw','fp',()=>{});
-const drop=$('drop');
-drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
-drop.ondragleave=()=>drop.classList.remove('over');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');$('vf').files=e.dataTransfer.files};
+const note=(id,t)=>{const b=$(id);if(!b.dataset.n){b.textContent='';b.dataset.n=1}el('p',new Date().toLocaleTimeString('vi')+' · '+t,b)};
+$('sb').onclick=()=>send('/api/up','sf','sp',()=>ls('/'));
+$('fb').onclick=()=>send('/api/up?fs=flash','ff','fp_',()=>ls('/',1));
+$('bota').onclick=()=>{const f=$('fw').files[0];send('/update','fw','fp',()=>note('hist','Đã gửi '+f.name))};
+$('uclear').onclick=()=>$('ulog').textContent='';
+$('mstop').onclick=()=>post('/api/play',{path:''});
+$('mvol').onchange=()=>post('/api/vol',{v:$('mvol').value},true);
+document.querySelectorAll('.pick').forEach(r=>{r.onclick=()=>{const p=$(r.dataset.p);p.hidden=!p.hidden};r.onkeydown=e=>{if(e.key=='Enter')r.click()}});
 
-const led=(auto,color)=>post('/api/led',{pin:$('lp').value,auto:auto,color:color||$('col').value.slice(1)});
-['200000','201000','002000','000030','180028','202020'].forEach(c=>{
-  const b=el('button','',$('sws'));b.className='sw';b.setAttribute('aria-label','Màu '+c);
-  b.style.background='#'+c.match(/../g).map(h=>Math.min(255,parseInt(h,16)*7).toString(16).padStart(2,'0')).join('');
-  b.onclick=()=>{$('col').value='#'+c;led(0,c)};
-});
-$('bled').onclick=()=>led(0);
-$('bauto').onclick=()=>led(1);
-$('boff').onclick=()=>led(0,'000000');
-$('bgame').onclick=()=>led(2);
-$('bres').onclick=()=>{if(confirm('Khởi động lại ESP32?'))post('/api/reset',{})};
-$('bwifi').onclick=()=>post('/api/wifi',{});
+const scaled=()=>$('col').value.slice(1).match(/../g).map(h=>Math.round(parseInt(h,16)*$('ledBrightness').value/100).toString(16).padStart(2,'0')).join('');
+const led=(auto,color)=>post('/api/led',{pin:$('lp').value,auto:auto,color:color||scaled()});
+function paint(){const c=$('col').value;$('ledPreview').style.background=c;$('ledPreview').style.boxShadow='0 0 28px '+c+'88';$('ledHex').textContent=c.toUpperCase();$('brightnessValue').textContent=$('ledBrightness').value+'%'}
+$('col').oninput=$('ledBrightness').oninput=paint;
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{$('col').value=b.dataset.color;paint();$('ledMode').textContent='Màu tùy chỉnh';led(0)});
+const pressed=t=>$('buttonStatus').textContent=t+' lúc '+new Date().toLocaleTimeString('vi');
+$('bled').onclick=()=>{$('ledMode').textContent='Màu tùy chỉnh';led(0)};
+$('bauto').onclick=()=>{$('ledMode').textContent='Theo trạng thái';led(1)};
+$('boff').onclick=()=>{$('ledMode').textContent='Đang tắt';led(0,'000000')};
+$('bgame').onclick=()=>{$('ledMode').textContent='Gaming / RGB';led(2)};
+$('bres').onclick=()=>{if(confirm('Khởi động lại ESP32?')){pressed('Khởi động lại');post('/api/reset',{})}};
+$('bwifi').onclick=()=>{pressed('Kết nối Wi-Fi');post('/api/wifi',{})};
+$('bfac').onclick=()=>{if(confirm('Xóa cấu hình WiFi, IP và đưa mật khẩu quản trị về mặc định?')){pressed('Đặt lại');post('/api/factory',{})}};
 
 
-let list=[];
-const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\.mp3$/,'').replace(/[^a-z0-9]+/g,' ').trim();
-async function play(n){await post('/api/play',{path:n?'/'+n:''});setTimeout(music,300)}
-function draw(){
-  const box=$('songs'),q=plain($('mq').value);box.textContent='';
-  list.filter(n=>plain(n).includes(q)).forEach(n=>{
-    const r=el('div','',box);r.className='file';el('span',n,r);
-    el('button','Phát',r).onclick=()=>play(n);
-  });
-  if(!box.children.length)el('p','Không có bài phù hợp',box);
-}
-async function songs(){
-  try{const d=await get('/api/ls?path=/');
-    list=d.filter(f=>!f.d&&/\.mp3$/i.test(f.n)).map(f=>f.n);draw()}
-  catch(e){say('Không đọc được danh sách nhạc','err')}
-}
-async function music(){
-  try{const d=await get('/api/music');
-    $('mnow').textContent=d.now?'Đang phát: '+d.now.slice(1):'Chưa phát bài nào';
-    if(document.activeElement!=$('mvol'))$('mvol').value=d.vol}catch(e){}
-}
-function call(){
-  const q=plain($('mq').value),n=q&&list.find(x=>plain(x).includes(q));
-  if(!n)return say(q?'Không tìm thấy bài này':'Hãy gõ tên bài');
-  play(n);
-}
-$('mq').oninput=draw;
-$('mq').onkeydown=e=>{if(e.key=='Enter')call()};
-$('mplay').onclick=call;
-$('mstop').onclick=()=>play('');
-const cmd=async u=>{try{const r=await fetch('/api/music/'+u),t=await r.text();say(t,r.ok?'ok':'err');music()}catch(e){say('Mất kết nối với ESP, hãy thử lại','err')}};
+const cmd=async u=>{try{const r=await fetch('/api/music/'+u),t=await r.text();say(t,r.ok?'ok':'err')}catch(e){say('Mất kết nối với ESP, hãy thử lại','err')}};
 const xz=async()=>{try{const r=await fetch('/api/mcp');if(r.ok)$('xzs').textContent='Trạng thái: '+await r.text()}catch(e){}};
 $('bxz').onclick=async()=>{await post('/api/mcp',{url:$('xzu').value});$('xzu').value='';xz()};
-$('mpause').onclick=()=>cmd('pause');
-$('mresume').onclick=()=>cmd('resume');
-$('mvol').onchange=()=>post('/api/vol',{v:$('mvol').value},true);
-$('bmup').onclick=()=>send('/api/up','mf','mp',songs);
-setInterval(()=>{if(!$('t-music').hidden){music();xz()}},2000);
+setInterval(()=>{if(!$('p-xz').hidden){xz();aiState()}},2000);
 
 async function cmds(){
   try{const d=await get('/api/cmds');
-    d.forEach(c=>{el('button',c.l,$('cmds')).className='main';
-      $('cmds').lastChild.onclick=()=>post('/api/cmd',{c:c.i})})}
+    d.forEach(c=>{el('button',c.l,$('cmds')).className='primary';
+      $('cmds').lastChild.onclick=()=>{note('ulog','Gửi lệnh '+c.l);post('/api/cmd',{c:c.i})}})}
   catch(e){say('Không đọc được danh sách lệnh','err')}
 }
 cmds();
@@ -332,23 +379,20 @@ async function pins(){
     d.forEach(([p,v])=>{const b=el('button','IO'+p+(v?' bật':' tắt'),$('pins'));b.className=v?'on':'';
       b.onclick=async()=>{await post('/api/gpio',{pin:p,v:v?0:1});pins()}})}catch(e){}
 }
+let last='';
 async function aiState(){
-  try{const d=await get('/api/ai');$('ais').textContent=d.st;$('ailog').textContent='';
-    d.log.forEach(l=>el('p',l,$('ailog')))}catch(e){}
+  try{const d=await get('/api/ai');$('ais').textContent=$('xcode').textContent=d.st;
+    const j=JSON.stringify(d.log);if(j==last)return;last=j;const box=$('ailog');box.textContent='';
+    d.log.forEach(l=>{const me=/^(Bạn|Tôi)\s*:/i.test(l),m=el('div','',box);m.className='message'+(me?' user':'');
+      el('div',me?'☺':'✦',m).className='msg-avatar';el('div',l.replace(/^[^:]{1,12}:\s*/,''),el('div','',m)).className='bubble'});
+    box.scrollTop=box.scrollHeight}catch(e){}
 }
+$('bcode').onclick=async()=>{await post('/api/ai',{t:'xin chào'},true);aiState()};
 $('aisend').onclick=async()=>{const t=$('aiq').value.trim();if(!t)return;$('aiq').value='';
   const m=t.normalize('NFC').match(/^(?:mở|phát)\s+(?:bài hát|bài|nhạc)\s+(.+)/i);if(m)return cmd('play?q='+encodeURIComponent(m[1]));
   await post('/api/ai',{t:t},true);aiState()};
-$('aiq').onkeydown=e=>{if(e.key=='Enter')$('aisend').click()};
-$('aiplay').onclick=()=>{const q=$('aim').value.trim();if(q)cmd('play?q='+encodeURIComponent(q))};
-$('aiw').onclick=async()=>{const o=$('aiwo');o.textContent='Đang xem';
-  try{const g=await get('https://geocoding-api.open-meteo.com/v1/search?count=1&language=vi&name='+encodeURIComponent($('aic').value));
-    const p=g.results[0];
-    const w=(await get('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m')).current;
-    o.textContent=p.name+': '+w.temperature_2m+'°C, ẩm '+w.relative_humidity_2m+'%, mưa '+w.precipitation+' mm, gió '+w.wind_speed_10m+' km/h';
-  }catch(e){o.textContent='Không lấy được thời tiết (kiểm tra tên thành phố và mạng)'}
-};
+$('aiq').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('aisend').click()}};
 setInterval(()=>{if(!$('t-ai').hidden)aiState()},1500);
 show(location.hash.slice(1));
-info();ls('/');pins();
+info();pins();
 </script></body></html>)HTML";
