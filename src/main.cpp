@@ -7,6 +7,7 @@
 #include <Update.h>
 #include "web_pages.h"
 #include <FS.h>
+#include <LittleFS.h>
 #include "USB.h"
 
 #include "USBHIDKeyboard.h"
@@ -151,11 +152,16 @@ void apiInfo() {
   json(s + "}");
 }
 
+// ?fs=flash chọn bộ nhớ Flash, mặc định là thẻ SD
+static bool isFlash() { return server.arg("fs") == "flash"; }
+static fs::FS& store() { return isFlash() ? (fs::FS&)LittleFS : (fs::FS&)SD; }
+static fs::FS* upFS = &SD;
+
 void apiList() {
   String path = server.hasArg("path") ? server.arg("path") : "/";
-  if (!sdReady()) sdBegin();          // cắm thẻ muộn thì thử nhận lại
-  if (!sdReady()) return reply(503, sdError().c_str());
-  File dir = SD.open(path);
+  if (!isFlash() && !sdReady()) sdBegin();          // cắm thẻ muộn thì thử nhận lại
+  if (!isFlash() && !sdReady()) return reply(503, sdError().c_str());
+  File dir = store().open(path);
   if (!dir || !dir.isDirectory()) return reply(404, "Không tìm thấy thư mục");
   String s = "[";
   for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
@@ -167,7 +173,7 @@ void apiList() {
 
 void apiDownload() {
   String path = server.arg("path");
-  File f = SD.open(path);
+  File f = store().open(path);
   if (!f || f.isDirectory()) return reply(404, "Không tìm thấy file");
   server.sendHeader("Content-Disposition", "attachment; filename=\"" + esc(f.name()) + "\"");
   server.streamFile(f, "application/octet-stream");
@@ -191,24 +197,25 @@ void fileUpload() {
   if (u.status == UPLOAD_FILE_START) {
     upOk = false;
     if (!allowed()) return;
+    upFS = &store();
     upName = safeName(u.filename);
-    upFile = SD.open(TMP_FILE, "w");
+    upFile = upFS->open(TMP_FILE, "w");
     upOk = (bool)upFile;
   } else if (u.status == UPLOAD_FILE_WRITE) {
     if (upOk && upFile.write(u.buf, u.currentSize) != u.currentSize) upOk = false;
   } else if (u.status == UPLOAD_FILE_END && upFile) {
     upFile.close();
-    File check = SD.open(TMP_FILE);
+    File check = upFS->open(TMP_FILE);
     if (!check || check.size() != u.totalSize) upOk = false;
     check.close();
     if (upOk) {
-      SD.remove(upName);
-      upOk = SD.rename(TMP_FILE, upName);
+      upFS->remove(upName);
+      upOk = upFS->rename(TMP_FILE, upName);
     }
-    if (!upOk) SD.remove(TMP_FILE);
+    if (!upOk) upFS->remove(TMP_FILE);
   } else if (u.status == UPLOAD_FILE_ABORTED && upFile) {
     upFile.close();
-    SD.remove(TMP_FILE);
+    upFS->remove(TMP_FILE);
     upOk = false;
   }
 }
@@ -216,7 +223,7 @@ void fileUpload() {
 // Trả video theo từng đoạn (Range) để trình duyệt phát và tua được
 void apiVideo() {
   String path = server.arg("path");
-  File f = SD.open(path);
+  File f = store().open(path);
   if (!f || f.isDirectory()) return reply(404, "Không tìm thấy file");
   size_t size = f.size(), start = 0, end = size ? size - 1 : 0;
   String range = server.header("Range");
@@ -241,7 +248,7 @@ void apiVideo() {
   size_t left = size ? end - start + 1 : 0;
   server.sendHeader("Accept-Ranges", "bytes");
   server.setContentLength(left);
-  server.send(partial ? 206 : 200, path.endsWith(".webm") ? "video/webm" : "video/mp4", "");
+  server.send(partial ? 206 : 200, path.endsWith(".webm") ? "video/webm" : path.endsWith(".mp3") ? "audio/mpeg" : "video/mp4", "");
   f.seek(start);
   static uint8_t buf[2048];
   WiFiClient client = server.client();
@@ -255,9 +262,9 @@ void apiVideo() {
 }
 
 void apiRemove() {
-  if (audioNow() == server.arg("path")) { audioStop(); delay(100); }
+  if (!isFlash() && audioNow() == server.arg("path")) { audioStop(); delay(100); }
   String path = server.arg("path");
-  if (SD.remove(path)) reply(200, "Đã xóa");
+  if (store().remove(path)) reply(200, "Đã xóa");
   else reply(400, "Không xóa được");
 }
 
@@ -432,6 +439,8 @@ void apiPassword() {
 void openSetupWifi() { forceAP = true; tForce = millis(); startAP(); }
 
 void apiReset() { reply(200, "Đang khởi động lại"); restartAt = millis() + 1000; }
+// Xóa cấu hình đã lưu rồi khởi động lại
+void apiFactory() { prefs.clear(); reply(200, "Đã đặt lại, đang khởi động lại"); restartAt = millis() + 1000; }
 void apiWifi() { openSetupWifi(); reply(200, "Đã bật WiFi ESP32S3-Setup (192.168.4.1)"); }
 
 // Lưu token và Chat ID Telegram rồi khởi động lại
@@ -573,6 +582,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(0, INPUT_PULLUP);
   sdBegin();
+  if (!LittleFS.begin(true)) Serial.println("Loi LittleFS");
   cmdBegin();
   audioBegin();
   xiaozhiBegin();
@@ -607,6 +617,7 @@ void setup() {
   route("/api/gpio", HTTP_POST, apiGpio);
   route("/api/led", HTTP_POST, apiLed);
   route("/api/reset", HTTP_POST, apiReset);
+  route("/api/factory", HTTP_POST, apiFactory);
   route("/api/wifi", HTTP_POST, apiWifi);
   route("/api/pass", HTTP_POST, apiPassword);
   route("/api/tg", HTTP_POST, apiTg);
