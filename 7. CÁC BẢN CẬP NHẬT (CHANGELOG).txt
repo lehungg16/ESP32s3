@@ -140,3 +140,39 @@ v5.4.0 (28/12/2026)
 Telegram
 - /usb 1 ổ cứng, /usb 2 bàn phím, /usb 3 stream, /usb 0 tắt.
 - Bỏ lệnh /pins, /gpio và phần điều khiển chân GPIO.
+
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 31/12/2026: USB 3 thành USB Security (fido.cpp, fido.h, fido_cert.h, usbmode.cpp, usbmode.h, main.cpp, web_pages.h, platformio.ini)
+  + Thay "Nhận stream" bằng khóa bảo mật U2F, xác nhận bằng nút BOOT.
+  + Bật/tắt chế độ Security thì mạch tự khởi động lại.
+  + Sửa cấu hình ARDUINO_USB_MODE=0 trong platformio.ini.
+
+  Tab USB
+- USB Security: khóa bảo mật U2F (FIDO CTAP1). Bật/tắt thì mạch tự khởi động lại.
+  Bấm nút BOOT để xác nhận đăng ký hoặc đăng nhập. Chế độ được giữ sau khi mất điện.
+  Khóa gốc lưu trong flash không mã hóa, chỉ dùng để thử nghiệm.
+
+Telegram
+- /usb 3 bật USB Security, /usb 0 tắt.
+
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 31/12/2026: USB 3 thành USB Security (fido.cpp, fido.h, fido_cert.h, usbmode.cpp, usbmode.h, main.cpp, web_pages.h, platformio.ini)
+  + Thay "Nhận stream" bằng khóa bảo mật U2F, xác nhận bằng nút BOOT.
+  + Bật/tắt chế độ Security thì mạch tự khởi động lại.
+  + Sửa cấu hình ARDUINO_USB_MODE=0 trong platformio.ini.
+
+  Tab USB
+- USB Security: khóa bảo mật U2F (FIDO CTAP1). Bật/tắt thì mạch tự khởi động lại.
+  Bấm nút BOOT để xác nhận đăng ký hoặc đăng nhập. Chế độ được giữ sau khi mất điện.
+  Khóa gốc lưu trong flash không mã hóa, chỉ dùng để thử nghiệm.
+
+Telegram
+- /usb 3 bật USB Security, /usb 0 tắt.
+
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 31/12/2026: Cấu hình LED RGB trạng thái (rgb_config.h, main.cpp, telegram.cpp)
+  + Gom màu trạng thái vào include/rgb_config.h.
+  + Ưu tiên: Lỗi > OTA > Security > AI/nhạc > Gaming/chỉnh tay > USB khác > WiFi.
+  + Đỏ: lỗi. Cam nháy: OTA. Trắng: USB Security. Tím nháy/xanh ngọc: AI chờ/trả lời.
+  + Xanh dương: USB Ổ cứng. Hồng: USB Bàn phím.
+  + Xanh lá: đã kết nối WiFi (nháy: đang kết nối). Vàng: WiFi cấu hình.
