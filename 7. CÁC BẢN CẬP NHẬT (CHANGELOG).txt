@@ -97,3 +97,46 @@ v5.3.0 (28/12/2026)
 v5.4.0 (28/12/2026)
 - LED RGB báo khi dùng AI: nháy tím lúc chờ, xanh ngọc lúc trả lời.
 - LED RGB nháy đổi màu khi đang phát nhạc.
+
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 29/12/2026: Làm lại giao diện web (web_pages.h)
+  + Giao diện tối, menu bên trái, thanh tiêu đề phía trên.
+  + Trang chủ có banner, thẻ chức năng và ô tìm kiếm.
+  + Tự co giãn trên điện thoại.
+
+7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 29/12/2026: Sửa giao diện web và thêm Thư viện Flash (web_pages.h, main.cpp)
+  + Thêm Thư viện Flash (LittleFS); file mp4 có nút xem video, mp3 có nút phát nhạc.
+  + Bỏ mục Nhạc; khung chat Xiaozhi theo mẫu mới, bỏ mở nhạc và thời tiết.
+  + Quản lý gồm Thiết bị, USB (lệnh bàn phím), Firmware & OTA.
+  + Thiết bị: xem mã Xiaozhi, kết nối WiFi, thêm Telegram.
+  + Thông báo nhỏ ở góc trên bên phải.
+
+  7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 29/12/2026: Sửa trang Thiết bị (web_pages.h, main.cpp)
+  + Bố cục lưới 2 cột.
+  + Đèn LED RGB theo mẫu mới, thêm chỉnh độ sáng.
+  + Nút điều khiển: Khởi động lại, Kết nối Wi-Fi, Đặt lại (xóa cấu hình).\
+
+
+  7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 29/12/2026: Sửa trang Thiết bị (web_pages.h, main.cpp)
+  + Bố cục lưới 2 cột.
+  + Đèn LED RGB theo mẫu mới, thêm chỉnh độ sáng.
+  + Nút điều khiển: Khởi động lại, Kết nối Wi-Fi, Đặt lại (xóa cấu hình).
+
+  7. CÁC BẢN CẬP NHẬT (CHANGELOG)
+- 30/12/2026: Làm lại tab USB (usbmode.cpp, usbmode.h, main.cpp, telegram.cpp, web_pages.h, platformio.ini)
+  + 3 chế độ bằng nút gạt: Ổ cứng (thẻ SD), Bàn phím, Nhận stream (chưa có chức năng).
+  + Telegram: /usb 0-3, tự tắt chế độ cũ trước khi bật chế độ mới.
+  + Bỏ điều khiển GPIO và lệnh mở trang web bằng bàn phím USB.
+  + Dọn code thừa: commands, usbkbd, test_loa, API nhạc cũ.
+
+  Tab USB (cắm cổng USB-OTG vào máy tính, mỗi lần chỉ bật một chế độ)
+- Ổ cứng lưu trữ: thẻ SD thành ổ đĩa trên máy tính. Eject trước khi tắt.
+- Bàn phím: Up, Down, Left, Right, Chrome, Audio +/-, Light +/-, Mute.
+- Nhận stream: chưa có chức năng.
+
+Telegram
+- /usb 1 ổ cứng, /usb 2 bàn phím, /usb 3 stream, /usb 0 tắt.
+- Bỏ lệnh /pins, /gpio và phần điều khiển chân GPIO.
