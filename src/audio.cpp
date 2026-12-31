@@ -1,4 +1,6 @@
 #include "audio.h"
+#include "music.h"
+#include <AudioFileSourceBuffer.h>
 #include <SD.h>
 #include <AudioFileSourceSD.h>
 #include <AudioFileSourceID3.h>
@@ -16,6 +18,14 @@ static volatile int volume = 30;
 static char now[64] = "";
 static volatile bool paused = false;
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+static const size_t CMD = 384;        // "/file" trong thẻ, hoặc "?song=" online
+static char lastError[96] = "";
+
+static void setError(const char* s) {
+  portENTER_CRITICAL(&mux);
+  strlcpy(lastError, s, sizeof(lastError));
+  portEXIT_CRITICAL(&mux);
+}
 
 static void setNow(const char* s) {
   portENTER_CRITICAL(&mux);
@@ -35,13 +45,19 @@ static void task(void*) {
   out->SetPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
   out->SetOutputModeMono(true);
   AudioGeneratorMP3* mp3 = new AudioGeneratorMP3();
-  AudioFileSourceSD* file = nullptr;
+  AudioFileSource* file = nullptr;
+  AudioFileSourceBuffer* buf = nullptr;
+  const size_t BUF = 65536;
+  void* mem = ps_malloc(BUF);         // bộ đệm nhạc online trong PSRAM
   AudioFileSourceID3* id3 = nullptr;
-  char path[64];
+  static char path[CMD];
+  bool online = false;
+  uint32_t tPlay = 0;
 
   auto close = [&]() {
     if (mp3->isRunning()) mp3->stop();
     delete id3;  id3 = nullptr;
+    delete buf;  buf = nullptr;
     delete file; file = nullptr;
     setNow("");
     paused = false;
@@ -53,11 +69,26 @@ static void task(void*) {
     if (xQueueReceive(q, path, busy ? 0 : pdMS_TO_TICKS(5))) {
       close();
       if (path[0]) {
-        file = new AudioFileSourceSD(path);
-        id3 = new AudioFileSourceID3(file);
-        out->SetGain(volume / 100.0f);
-        if (mp3->begin(id3, out)) setNow(path);
-        else close();
+        setError("");
+        String name = path, error;
+        AudioFileSource* src = nullptr;
+        online = path[0] == '?';
+        if (path[0] == '?') {            // nhạc online
+          setError("Đang tìm bài...");
+          file = musicOpen(path, name, error);
+          if (file && mem) src = buf = new AudioFileSourceBuffer(file, mem, BUF);
+          else src = file;
+        } else {
+          src = file = new AudioFileSourceSD(path);
+        }
+        if (src) {
+          id3 = new AudioFileSourceID3(src);
+          out->SetGain(volume / 100.0f);
+          if (mp3->begin(id3, out)) { setNow(name.c_str()); setError(""); tPlay = millis(); }
+          else { error = "Không phát được file này"; close(); }
+        }
+        if (error.length()) setError(error.c_str());
+        Serial.println("[Nhac] " + (error.length() ? error : "Bat dau phat: " + name));
       }
       if (talking) { out->begin(); out->SetRate(24000); }   // close() có thể đã tắt I2S
     }
@@ -87,22 +118,42 @@ static void task(void*) {
     }
     if (mp3->isRunning() && !paused) {
       out->SetGain(volume / 100.0f);
-      if (!mp3->loop()) close();
+      if (!mp3->loop()) {
+        // Dừng ngay sau khi mở: dữ liệu không phải MP3 hoặc mạng bị ngắt
+        if (online && millis() - tPlay < 5000) {
+          String e = "Nhạc dừng ngay, đã đọc " + String(file->getPos()) + " byte";
+          setError(e.c_str());
+          Serial.println("[Nhac] " + e);
+        }
+        close();
+      }
       vTaskDelay(1);
     }
   }
 }
 
 void audioBegin() {
-  q = xQueueCreate(1, 64);
+  q = xQueueCreate(1, CMD);
   vq = xQueueCreate(150, sizeof(Voice));
   xTaskCreatePinnedToCore(task, "audio", 32768, nullptr, 2, nullptr, 1);
 }
 
 void audioPlay(const String& path) {
-  char p[64];
+  char p[CMD];
   strlcpy(p, path.c_str(), sizeof(p));
   if (q) xQueueOverwrite(q, p);
+}
+
+void audioPlayOnline(const String& song, const String& artist) {
+  audioPlay("?song=" + urlEncode(song) + "&artist=" + urlEncode(artist));
+}
+
+String audioError() {
+  char e[sizeof(lastError)];
+  portENTER_CRITICAL(&mux);
+  memcpy(e, lastError, sizeof(e));
+  portEXIT_CRITICAL(&mux);
+  return String(e);
 }
 
 void audioStop() { audioPlay(""); }

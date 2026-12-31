@@ -5,6 +5,7 @@
 #include <Preferences.h>
 #include "sdcard.h"
 #include "usbmode.h"
+#include "rgb_config.h"
 #include "cJSON.h"
 
 String safeName(const String& in);   // có sẵn trong main.cpp
@@ -14,7 +15,7 @@ static const char* KEYBOARD =
   "{\"keyboard\":[[\"/info\",\"/usb 0\"],[\"/usb 1\",\"/usb 2\",\"/usb 3\"],[\"/on\",\"/off\"],[\"/auto\",\"/game\"],[\"/wifi\",\"/reset\"]],\"resize_keyboard\":true}";
 // Hiện khi đang bật chế độ Bàn phím (/usb 2)
 static const char* KEYPAD =
-  "{\"keyboard\":[[\"Up\"],[\"Left\",\"Down\",\"Right\"],[\"Audio -\",\"Mute\",\"Audio +\"],[\"Light -\",\"Chrome\",\"Light +\"],[\"GitHub\"],[\"PhimHay\"],[\"/usb 0\",\"/usb 1\",\"/usb 3\",\"/info\"]],\"resize_keyboard\":true}";
+  "{\"keyboard\":[[\"Up\"],[\"Left\",\"Enter\",\"Down\",\"Right\"],[\"Audio -\",\"Mute\",\"Audio +\"],[\"Light -\",\"Chrome\",\"Light +\"],[\"GitHub\"],[\"PhimHay\"],[\"/usb 0\",\"/usb 1\",\"/usb 3\",\"/info\"]],\"resize_keyboard\":true}";
 
 static String token, chatId;
 static TgHandler handler;
@@ -114,7 +115,12 @@ static void onMessage(cJSON* msg) {
   }
   cJSON* doc = cJSON_GetObjectItem(msg, "document");
   if (!doc) doc = cJSON_GetObjectItem(msg, "video");
-  if (doc) { tgSend(chatId, saveFile(doc)); return; }
+  if (doc) {
+    String res = saveFile(doc);
+    if (!res.startsWith("Đã lưu")) ledError();   // LED đỏ
+    tgSend(chatId, res);
+    return;
+  }
 
   const char* text = cJSON_GetStringValue(cJSON_GetObjectItem(msg, "text"));
   if (!text) return;

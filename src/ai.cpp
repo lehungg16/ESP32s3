@@ -37,9 +37,64 @@ static void sendPending() {
   pending = "";
 }
 
+// Công cụ nhạc mà AI được gọi (MCP)
+static const char TOOLS[] = R"J([
+{"name":"self.music.play_song","description":"Phát bài hát online. Dùng khi người dùng muốn nghe nhạc, mở bài hát","inputSchema":{"type":"object","properties":{"song_name":{"type":"string"},"artist_name":{"type":"string"}},"required":["song_name"]}},
+{"name":"self.music.stop_song","description":"Dừng nhạc","inputSchema":{"type":"object","properties":{}}},
+{"name":"self.music.pause_song","description":"Tạm dừng nhạc","inputSchema":{"type":"object","properties":{}}},
+{"name":"self.music.resume_song","description":"Tiếp tục phát nhạc","inputSchema":{"type":"object","properties":{}}},
+{"name":"self.music.set_volume","description":"Chỉnh âm lượng 0-100","inputSchema":{"type":"object","properties":{"volume":{"type":"integer","minimum":0,"maximum":100}},"required":["volume"]}}
+])J";
+
+static void handleMcp(JsonVariant req) {
+  if (req["id"].isNull()) return;      // thông báo, không cần trả lời
+  JsonDocument res;
+  res["session_id"] = session;
+  res["type"] = "mcp";
+  JsonObject p = res["payload"].to<JsonObject>();
+  p["jsonrpc"] = "2.0";
+  p["id"] = req["id"];
+  String method = req["method"] | "";
+  if (method == "initialize") {
+    p["result"]["protocolVersion"] = "2024-11-05";
+    p["result"]["capabilities"]["tools"].to<JsonObject>();
+    p["result"]["serverInfo"]["name"] = "esp32s3-web";
+    p["result"]["serverInfo"]["version"] = "1.0";
+  } else if (method == "tools/list") {
+    p["result"]["tools"] = serialized(TOOLS);
+  } else if (method == "tools/call") {
+    String tool = req["params"]["name"] | "";
+    JsonVariant a = req["params"]["arguments"];
+    String text = "OK";
+    bool ok = true;
+    if (tool == "self.music.play_song") {
+      String song = a["song_name"] | "";
+      if (song.length()) {
+        audioPlayOnline(song, a["artist_name"] | "");
+        addLine("Nhạc: " + song);
+        text = "Đang tìm và phát " + song;
+      } else { ok = false; text = "Thiếu tên bài"; }
+    }
+    else if (tool == "self.music.stop_song") audioStop();
+    else if (tool == "self.music.pause_song") audioPause(true);
+    else if (tool == "self.music.resume_song") audioPause(false);
+    else if (tool == "self.music.set_volume" && !a["volume"].isNull()) audioVolume(a["volume"].as<int>());
+    else { ok = false; text = "Không thực hiện được"; }
+    p["result"]["content"][0]["type"] = "text";
+    p["result"]["content"][0]["text"] = text;
+    p["result"]["isError"] = !ok;
+  } else {
+    p["error"]["code"] = -32601;
+    p["error"]["message"] = "Method not found";
+  }
+  String out;
+  serializeJson(res, out);
+  ws.sendTXT(out);
+}
+
 static void onEvent(WStype_t type, uint8_t* data, size_t len) {
   if (type == WStype_CONNECTED) {
-    String hello = "{\"type\":\"hello\",\"version\":1,\"transport\":\"websocket\",\"audio_params\":"
+    String hello = "{\"type\":\"hello\",\"version\":1,\"features\":{\"mcp\":true},\"transport\":\"websocket\",\"audio_params\":"
                    "{\"format\":\"opus\",\"sample_rate\":16000,\"channels\":1,\"frame_duration\":60}}";
     ws.sendTXT(hello);
   } else if (type == WStype_DISCONNECTED) {
@@ -60,6 +115,8 @@ static void onEvent(WStype_t type, uint8_t* data, size_t len) {
       ready = true;
       status = "Đã kết nối";
       sendPending();
+    } else if (t == "mcp") {
+      handleMcp(d["payload"]);
     } else if (t == "alert") {
       setMode(0);
       addLine("Server: " + String(d["message"] | ""));
@@ -171,7 +228,8 @@ int aiMode() {
 
 String aiStateJson() {
   JsonDocument d;
-  d["st"] = status;
+  String err = audioError();
+  d["st"] = err.length() ? status + " | " + err : status;
   JsonArray a = d["log"].to<JsonArray>();
   for (int i = total > 12 ? total - 12 : 0; i < total; i++) a.add(lines[i % 12]);
   String out;

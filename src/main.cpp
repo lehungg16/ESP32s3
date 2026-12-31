@@ -14,6 +14,7 @@
 #include "xiaozhi.h"
 #include "ai.h"
 #include "sdcard.h"
+#include "rgb_config.h"
 
 const char* AP_SSID = "ESP32S3-Setup";
 const char* AP_PASS = "12345678";
@@ -26,6 +27,9 @@ String ssid, pass, ip, gw, mask, dnsIp, adminPass;
 bool dhcp = true;
 bool apOn = false, connecting = false, wasUp = false, failed = false;
 bool otaStarted = false, otaOk = false;
+bool otaRunning = false;         // đang nạp firmware (cho LED)
+static volatile uint32_t errorAt = 0;
+void ledError() { errorAt = millis() | 1; }
 uint32_t tSta = 0, tUp = 0, connectAt = 0, restartAt = 0, tButton = 0;
 bool forceAP = false;            // AP được bật bằng nút BOOT
 uint32_t tForce = 0, tOnline = 0;
@@ -287,7 +291,7 @@ void apiUsb() {
   if (m && usbMode() && m != usbMode()) return reply(409, "Hãy tắt chế độ đang bật trước");
   String err = usbSet(m);
   if (err.length()) return reply(400, err.c_str());
-  reply(200, "Đã đổi chế độ USB");
+  reply(200, m == 3 ? "Đang khởi động lại để bật USB Security" : "Đã đổi chế độ USB");
 }
 
 void apiKey() {
@@ -389,59 +393,80 @@ String tgCommand(const String& t) {
   if (t == "/game") { ledAuto = false; ledGaming = true; return "Đã bật Gaming"; }
   if (t.startsWith("/usb")) {
     int m;
-    if (sscanf(t.c_str(), "/usb %d", &m) != 1) return "Dùng: /usb 1 (ổ cứng), /usb 2 (bàn phím), /usb 3 (stream), /usb 0 (tắt)";
+    if (sscanf(t.c_str(), "/usb %d", &m) != 1) return "Dùng: /usb 1 (ổ cứng), /usb 2 (bàn phím), /usb 3 (security), /usb 0 (tắt)";
     String err = usbSet(m);       // tự tắt chế độ đang bật rồi mới bật chế độ mới
     if (err.length()) return err;
-    const char* names[] = {"Đã tắt USB", "Đã bật Ổ cứng. Nhớ Eject trên máy tính trước khi tắt", "Đã bật Bàn phím", "Đã bật Nhận stream (chưa có chức năng)"};
+    const char* names[] = {"Đã tắt USB", "Đã bật Ổ cứng. Nhớ Eject trên máy tính trước khi tắt", "Đã bật Bàn phím", "Đang khởi động lại để bật USB Security"};
     return names[m];
   }
   if (usbKey(t)) return "Đã gửi " + t;
-  return "Lệnh:\n/info\n/usb 0, 1, 2, 3 (tắt, ổ cứng, bàn phím, stream)\n/on, /off, /auto, /game\n/led 002000 (mã màu)\nGửi file hoặc video để lưu vào ESP";
+  return "Lệnh:\n/info\n/usb 0, 1, 2, 3 (tắt, ổ cứng, bàn phím, security)\n/on, /off, /auto, /game\n/led 002000 (mã màu)\nGửi file hoặc video để lưu vào ESP";
 }
+
+void updateLed();   // viết bên dưới
 
 void otaUpload() {
   HTTPUpload& u = server.upload();
   if (u.status == UPLOAD_FILE_START) {
     otaOk = false;
     otaStarted = allowed() && Update.begin(UPDATE_SIZE_UNKNOWN);
+    otaRunning = otaStarted;
   } else if (u.status == UPLOAD_FILE_WRITE && otaStarted) {
     Update.write(u.buf, u.currentSize);
+    updateLed();          // loop() đang bận nhận file nên cập nhật LED tại đây
   } else if (u.status == UPLOAD_FILE_END && otaStarted) {
     otaOk = Update.end(true);
+    if (!otaOk) { otaRunning = false; ledError(); }
   } else if (u.status == UPLOAD_FILE_ABORTED && otaStarted) {
     Update.abort();
+    otaRunning = false;
+    ledError();
   }
 }
 
+// Màu khai báo trong rgb_config.h
 void updateLed() {
   static uint32_t last = 0;
   if (millis() - last < 20) return;
   last = millis();
   bool blink = (millis() / 500) % 2;
-  uint8_t r = 0, g = 0, b = 0;
+  bool up = WiFi.status() == WL_CONNECTED;
+  // Nhớ trạng thái mất WiFi để không đổi màu mỗi lần tự thử kết nối lại
+  static bool lost = false;
+  if (up || connectAt) lost = false;
+  else if (failed || (ssid.length() && !connecting)) lost = true;
+  bool error = lost || (RGB_SD_ERROR && !sdReady()) || (errorAt && millis() - errorAt < RGB_ERROR_MS);
   bool off = !ledAuto && !ledGaming && !ledR && !ledG && !ledB;   // đã bấm Tắt đèn
-  if (tButton) { if (blink) { r = 30; b = 30; } }
-  else if (!off && aiMode() == 1) { if ((millis() / 200) % 2) { r = 25; b = 40; } }   // chờ AI: nháy tím
-  else if (!off && aiMode() == 2) { g = 30; b = 30; }                                  // AI trả lời: xanh ngọc
-  else if (!off && audioNow().length() && !audioPaused()) {                            // nhạc: nháy đổi màu
-    static const uint8_t C[][3] = {{50,0,0},{40,25,0},{0,45,0},{0,30,40},{0,0,55},{40,0,35}};
+  int usb = usbMode();
+
+  Rgb c = RGB_OFF;
+  // Giữ BOOT quá 1 giây mới nháy, để bấm xác nhận Security không đổi màu
+  if (tButton && millis() - tButton > 1000) { if (blink) c = RGB_BUTTON; }
+  else if (error) c = RGB_ERROR;
+  else if (otaRunning) { if ((millis() / 200) % 2) c = RGB_OTA; }
+  else if (usb == 3) c = RGB_SECURITY;
+  else if (!off && aiMode() == 1) { if ((millis() / 200) % 2) c = RGB_AI_WAIT; }
+  else if (!off && aiMode() == 2) c = RGB_AI_REPLY;
+  else if (!off && audioNow().length() && !audioPaused()) {        // nhạc: nháy đổi màu
+    static const Rgb C[] = {{50,0,0},{40,25,0},{0,45,0},{0,30,40},{0,0,55},{40,0,35}};
     uint32_t t = millis() / 150;
-    if (t % 2 == 0) { const uint8_t* c = C[(t / 2) % 6]; r = c[0]; g = c[1]; b = c[2]; }
+    if (t % 2 == 0) c = C[(t / 2) % 6];
   }
   else if (ledGaming) {          // cầu vồng, khoảng 2 giây một vòng
     int h = (millis() / 3) % 768;
-    int x = (h % 256) / 4;        // độ sáng tối đa 63
-    if (h < 256)      { r = 63 - x; g = x; }
-    else if (h < 512) { g = 63 - x; b = x; }
-    else              { b = 63 - x; r = x; }
+    uint8_t x = (h % 256) / 4, y = 63 - x;   // độ sáng tối đa 63
+    if (h < 256)      c = {y, x, 0};
+    else if (h < 512) c = {0, y, x};
+    else              c = {x, 0, y};
   }
-  else if (!ledAuto) { r = ledR; g = ledG; b = ledB; }
-  else if (connecting) { if (blink) { r = 30; g = 20; } }
-  else if (forceAP) { if (blink) b = 30; }
-  else if (WiFi.status() == WL_CONNECTED) g = 20;
-  else if (failed) r = 30;
-  else if (blink) b = 30;
-  neopixelWrite(ledPin, r, g, b);
+  else if (!ledAuto) c = {ledR, ledG, ledB};
+  else if (usb == 1) c = RGB_USB_DISK;
+  else if (usb == 2) c = RGB_USB_KEYS;
+  else if (forceAP) c = RGB_WIFI_AP;
+  else if (up) c = RGB_WIFI_OK;
+  else if (connecting) { if (blink) c = RGB_WIFI_OK; }
+  else if (apOn) c = RGB_WIFI_AP;
+  neopixelWrite(ledPin, c.r, c.g, c.b);
 }
 
 // Giữ nút BOOT 10 giây khi mạch đang chạy để bật lại WiFi cấu hình
@@ -543,7 +568,7 @@ void setup() {
   server.on("/api/up", HTTP_POST, []() {
     if (!allowed()) return server.requestAuthentication();
     if (upOk) reply(200, "Tải lên xong");
-    else reply(500, "Tải lên thất bại (có thể hết chỗ)");
+    else { ledError(); reply(500, "Tải lên thất bại (có thể hết chỗ)"); }
   }, fileUpload);
   const char* headers[] = {"Range"};
   server.collectHeaders(headers, 1);
