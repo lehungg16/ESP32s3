@@ -13,9 +13,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;bo
 .app{min-height:100vh}.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;width:258px;background:#0e121a;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;transition:width .25s,transform .25s}.brand{display:flex;align-items:center;gap:11px;padding:5px 9px 25px;font-weight:800;font-size:18px;white-space:nowrap}.brand-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#6d8cff,#59d5cc);display:grid;place-items:center;color:#08101d;font-weight:900}.nav-label{padding:13px 11px 7px;color:#687489;font-size:11px;text-transform:uppercase;letter-spacing:1.3px}.nav button{display:flex;align-items:center;gap:13px;width:100%;padding:11px 12px;margin:3px 0;text-align:left;border:1px solid transparent;background:transparent;color:#aab4c5}.nav button[aria-selected=true]{background:#202a40;border-color:#2d3b5a;color:#fff}.nav .ico{width:21px;text-align:center;font-size:17px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;color:var(--muted);font-size:12px}.main{margin-left:258px;min-height:100vh;transition:margin-left .25s}.topbar{height:70px;position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:15px;padding:0 28px;background:#0b0d12ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.hamb{width:42px;height:42px;padding:0;font-size:21px;background:var(--panel)}.page-title{font-size:17px;font-weight:700}.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #55d69a88}.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#283650;color:#a9c2ff;font-weight:700}
 .content{max-width:1250px;margin:auto;padding:28px}.view{display:none}.view.active{display:block}.heading{margin:0 0 6px;font-size:25px;letter-spacing:-.5px}.sub{margin:0 0 24px;color:var(--muted)}.grid{display:grid;gap:18px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}.card h3{margin:0 0 5px;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.hero{padding:28px;border-radius:20px;background:radial-gradient(circle at 85% 20%,#5c7bff55,transparent 35%),linear-gradient(115deg,#18233a,#172c37);border:1px solid #34445c;margin-bottom:18px}.hero h2{font-size:30px;line-height:1.2;margin:0 0 9px}.hero p{color:#bdc9dc;margin:0 0 20px}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.quick .card{cursor:pointer}.quick .symbol{font-size:22px;margin-bottom:12px}.quick strong{display:block}.quick span{font-size:12px;color:var(--muted)}
 /* chat */
-.chat-shell{height:calc(100vh - 126px);min-height:570px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.chat-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.bot-avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#6d8cff,#57d4cb);display:grid;place-items:center;color:#08111e;font-size:20px}.chat-head strong{display:block}.chat-head .small{display:block}.chat-actions{margin-left:auto}.messages{flex:1;overflow:auto;padding:24px clamp(14px,5vw,70px);display:flex;flex-direction:column;gap:18px}.message{display:flex;gap:10px;max-width:82%;align-items:flex-end}.message.user{align-self:flex-end;flex-direction:row-reverse}.bubble{padding:12px 15px;border:1px solid var(--line);background:#1a2230;border-radius:16px 16px 16px 5px;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#344b83;border-color:#435f9e;border-radius:16px 16px 5px 16px}.msg-avatar{width:29px;height:29px;flex:none;border-radius:10px;background:#25334a;display:grid;place-items:center;font-size:13px}.user .msg-avatar{background:#3d568e}.msg-time{font-size:10px;color:#8995a8;margin-top:5px}.composer{padding:15px 18px 18px;border-top:1px solid var(--line);background:#10151e}.compose-wrap{display:flex;gap:10px;align-items:flex-end;background:#0c1119;border:1px solid #303b4d;border-radius:15px;padding:8px}.compose-wrap textarea{resize:none;border:0;box-shadow:none;background:transparent;min-height:45px;max-height:130px;padding:10px}.compose-wrap button{height:43px;min-width:45px;padding:8px}.hint{text-align:center;color:#758196;font-size:11px;margin-top:8px}
-/* weather + firmware */
-.weather-card{background:radial-gradient(circle at 90% 10%,#62d6d033,transparent 38%),linear-gradient(145deg,#17263a,#172d36)}.weather-main{display:flex;align-items:center;gap:18px;margin:18px 0}.weather-icon{font-size:48px}.temp{font-size:42px;font-weight:750;line-height:1}.weather-meta{display:flex;gap:20px;flex-wrap:wrap;color:#b6c3d5;font-size:12px}.field{margin:13px 0}.field label{display:block;font-size:12px;color:#aab5c7;margin-bottom:7px}.file-drop{border:1px dashed #46536a;border-radius:14px;padding:25px 15px;text-align:center;background:#0e141e}.file-drop input{margin-top:12px;padding:8px}.progress{height:7px;background:#252d3b;border-radius:20px;overflow:hidden;margin:14px 0}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}.device-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}.device-row:last-child{border:0}.device-icon{width:42px;height:42px;display:grid;place-items:center;background:#202a3b;border-radius:13px;font-size:20px}.device-info{flex:1;min-width:0}.device-info strong{display:block}.pill{font-size:11px;padding:4px 8px;border-radius:30px;background:#183a30;color:#6fe0ad}.pill.off{background:#38252c;color:#ff91a0}.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{background:#0e141e;padding:12px;border-radius:12px}.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:var(--muted)}.toast{position:fixed;right:22px;bottom:22px;background:#202a3a;border:1px solid #3a4b68;padding:12px 17px;border-radius:12px;box-shadow:0 15px 45px #0008;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1;transform:none}
+.chat-shell{height:calc(100vh - 126px);min-height:570px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.chat-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.bot-avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#6d8cff,#57d4cb);display:grid;place-items:center;color:#08111e;font-size:20px}.chat-head strong{display:block}.chat-head .small{display:block}.messages{flex:1;overflow:auto;padding:24px clamp(14px,5vw,70px);display:flex;flex-direction:column;gap:18px}.message{display:flex;gap:10px;max-width:82%;align-items:flex-end}.message.user{align-self:flex-end;flex-direction:row-reverse}.bubble{padding:12px 15px;border:1px solid var(--line);background:#1a2230;border-radius:16px 16px 16px 5px;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#344b83;border-color:#435f9e;border-radius:16px 16px 5px 16px}.msg-avatar{width:29px;height:29px;flex:none;border-radius:10px;background:#25334a;display:grid;place-items:center;font-size:13px}.user .msg-avatar{background:#3d568e}.msg-time{font-size:10px;color:#8995a8;margin-top:5px}.composer{padding:15px 18px 18px;border-top:1px solid var(--line);background:#10151e}.compose-wrap{display:flex;gap:10px;align-items:flex-end;background:#0c1119;border:1px solid #303b4d;border-radius:15px;padding:8px}.compose-wrap textarea{resize:none;border:0;box-shadow:none;background:transparent;min-height:45px;max-height:130px;padding:10px}.compose-wrap button{height:43px;min-width:45px;padding:8px}.hint{text-align:center;color:#758196;font-size:11px;margin-top:8px}
+.field{margin:13px 0}.field label{display:block;font-size:12px;color:#aab5c7;margin-bottom:7px}.progress{height:7px;background:#252d3b;border-radius:20px;overflow:hidden;margin:14px 0}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}.device-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}.device-row:last-child{border:0}.device-icon{width:42px;height:42px;display:grid;place-items:center;background:#202a3b;border-radius:13px;font-size:20px}.device-info{flex:1;min-width:0}.device-info strong{display:block}
 .collapsed .sidebar{width:76px}.collapsed .brand{padding-left:6px}.collapsed .brand-name,.collapsed .nav-label,.collapsed .nav button .nav-text,.collapsed .side-bottom{display:none}.collapsed .nav button{justify-content:center;padding:13px 5px}.collapsed .main{margin-left:76px}
 @media(max-width:850px){.sidebar{transform:translateX(-100%);width:258px}.main{margin-left:0}.mobile-open .sidebar{transform:translateX(0)}.collapsed .sidebar{width:258px}.collapsed .main{margin-left:0}.collapsed .brand-name,.collapsed .nav-label,.collapsed .nav button .nav-text,.collapsed .side-bottom{display:initial}.collapsed .nav button{justify-content:flex-start;padding:11px 12px}.grid.two,.grid.three{grid-template-columns:1fr}.quick{grid-template-columns:repeat(2,1fr)}.content{padding:20px 14px}.topbar{padding:0 14px}.chat-shell{height:calc(100vh - 110px);min-height:520px}.message{max-width:95%}}
 @media(min-width:851px){.mobile-open .sidebar{transform:none}}
@@ -24,7 +23,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;bo
 .main{margin-left:258px}
 input[type=color]{width:4rem}
 input,select{margin-bottom:8px}
-button.on{background:var(--blue);color:#fff}
 .content section{margin-bottom:18px}
 .content h2{margin:0 0 12px;font-size:16px}
 .hero h2{font-size:28px}
@@ -46,8 +44,6 @@ progress{width:100%;accent-color:var(--ac)}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 #bgame{border:0;color:#fff;text-shadow:0 1px 3px #000;background:linear-gradient(90deg,#f0364f,#e8a200,#16a86b,#2f6bff,#a13ee8)}
 #col{width:4rem;height:2.8rem;padding:.2rem}
-.sw{width:2.8rem;height:2.8rem;border:0;border-radius:50%}
-#pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.4rem}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:1rem;background:#0009;z-index:9}
 .box{width:min(19rem,100%);padding:1.6rem 1.2rem 1.2rem;border-radius:24px;background:var(--card);text-align:center;box-shadow:0 20px 50px #0007;animation:pop .25s ease-out}
 .box svg{width:6rem;height:6rem;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke:var(--c)}
@@ -70,6 +66,13 @@ progress{width:100%;accent-color:var(--ac)}
 .box svg{width:2rem;height:2rem;grid-row:span 2}.box h3{margin:0;font-size:14px}.box p{margin:0;font-size:12px}
 .box button{grid-column:2;width:auto;justify-self:end;padding:3px 10px;font-size:12px}.box.ok button,.box.info button{display:none}
 .device-action{min-height:96px}
+.mode{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.mode h2{margin:0}
+.tgl{appearance:none;width:48px;height:28px;flex:none;margin:0;padding:0;border-radius:99px;background:var(--line);position:relative;cursor:pointer}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .18s}
+.tgl:checked{background:var(--blue)}.tgl:checked::after{left:23px}
+.locked{opacity:.45}.locked .mode,.tgl:disabled{cursor:not-allowed}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:48px}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 @media(max-width:850px){.grid.two,.grid.three{grid-template-columns:1fr}}
 </style></head><body>
 <div class="app" id="app">
@@ -171,7 +174,6 @@ progress{width:100%;accent-color:var(--ac)}
 <button class="device-action" id="bfac">⟲<br><strong>Đặt lại</strong><span class="small" style="display:block">Reset</span></button>
 </div>
 <div class="device-row" style="margin-top:15px"><div class="device-icon">●</div><div class="device-info"><strong>Trạng thái nút</strong><span class="small" id="buttonStatus">Chưa có thao tác</span></div></div></section>
-<section class="card"><h2>Chân GPIO</h2><div id="pins"></div></section>
 <section class="card"><h2>Mật khẩu quản trị</h2>
 <input id="np" type="password" placeholder="Mật khẩu mới, ít nhất 6 ký tự">
 <button class="primary" id="bpw">Đổi mật khẩu</button></section>
@@ -210,15 +212,19 @@ progress{width:100%;accent-color:var(--ac)}
 </main>
 
 <main class="content" id="t-cmd" hidden>
+<p class="sub">Cắm cổng USB-OTG của mạch vào máy tính. Mỗi lần chỉ bật được một chế độ.</p>
 <div class="grid two">
-<section class="card"><h2>🔌 Lệnh bàn phím USB</h2>
-<p class="small">Cắm cổng USB-OTG vào máy Windows cần điều khiển.</p>
-<div id="cmds" style="display:grid;gap:8px"></div>
-</section>
-<section class="card"><h2>📋 Nhật ký USB</h2>
-<div id="ulog" class="small"></div>
-<button id="uclear">Xóa lịch sử</button>
-</section>
+<div>
+<section class="card"><label class="mode"><h2>💾 Ổ cứng lưu trữ</h2><input type="checkbox" class="tgl" data-m="1"></label>
+<p class="small">Thẻ SD hiện ra trên máy tính như một ổ đĩa. Bấm Eject trên máy tính trước khi tắt.</p></section>
+<section class="card"><label class="mode"><h2>📡 Nhận stream</h2><input type="checkbox" class="tgl" data-m="3"></label>
+<p class="small">Chưa có chức năng.</p></section>
+</div>
+<div>
+<section class="card"><label class="mode"><h2>⌨️ Bàn phím</h2><input type="checkbox" class="tgl" data-m="2"></label>
+<p class="small">Nút Chrome và GitHub dùng cho Windows, hãy tắt gõ tiếng Việt trước khi bấm.</p>
+<div class="pad"><span></span><button data-k="Up" disabled>Up</button><span></span><button data-k="Left" disabled>Left</button><button data-k="Down" disabled>Down</button><button data-k="Right" disabled>Right</button><button data-k="Audio -" disabled>Audio -</button><button data-k="Mute" disabled>Mute</button><button data-k="Audio +" disabled>Audio +</button><button data-k="Light -" disabled>Light -</button><button data-k="Chrome" disabled>Chrome</button><button data-k="Light +" disabled>Light +</button><button data-k="GitHub" disabled>GitHub</button><button data-k="PhimHay" disabled>PhimHay</button></div></section>
+</div>
 </div>
 </main>
 
@@ -255,7 +261,7 @@ const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 async function post(u,d,quiet){
   if(!quiet)say('Vui lòng chờ','load');
   try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)}),t=await r.text();
-    if(!r.ok)say(t,'err');else if(!quiet)say(t=='OK'?'Đã đổi trạng thái chân':t,'ok')}
+    if(!r.ok)say(t,'err');else if(!quiet)say(t,'ok')}
   catch(e){say('Mất kết nối với ESP, hãy thử lại','err')}
 }
 $('mx').onclick=hide;
@@ -273,6 +279,7 @@ function show(t){
   stop();
   if(t=='flash')ls('/',1);
   if(t=='fun')ls('/');
+  if(t=='cmd')usbState();
 }
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
 
@@ -341,7 +348,6 @@ const note=(id,t)=>{const b=$(id);if(!b.dataset.n){b.textContent='';b.dataset.n=
 $('sb').onclick=()=>send('/api/up','sf','sp',()=>ls('/'));
 $('fb').onclick=()=>send('/api/up?fs=flash','ff','fp_',()=>ls('/',1));
 $('bota').onclick=()=>{const f=$('fw').files[0];send('/update','fw','fp',()=>note('hist','Đã gửi '+f.name))};
-$('uclear').onclick=()=>$('ulog').textContent='';
 $('mstop').onclick=()=>post('/api/play',{path:''});
 $('mvol').onchange=()=>post('/api/vol',{v:$('mvol').value},true);
 document.querySelectorAll('.pick').forEach(r=>{r.onclick=()=>{const p=$(r.dataset.p);p.hidden=!p.hidden};r.onkeydown=e=>{if(e.key=='Enter')r.click()}});
@@ -361,24 +367,20 @@ $('bwifi').onclick=()=>{pressed('Kết nối Wi-Fi');post('/api/wifi',{})};
 $('bfac').onclick=()=>{if(confirm('Xóa cấu hình WiFi, IP và đưa mật khẩu quản trị về mặc định?')){pressed('Đặt lại');post('/api/factory',{})}};
 
 
-const cmd=async u=>{try{const r=await fetch('/api/music/'+u),t=await r.text();say(t,r.ok?'ok':'err')}catch(e){say('Mất kết nối với ESP, hãy thử lại','err')}};
 const xz=async()=>{try{const r=await fetch('/api/mcp');if(r.ok)$('xzs').textContent='Trạng thái: '+await r.text()}catch(e){}};
 $('bxz').onclick=async()=>{await post('/api/mcp',{url:$('xzu').value});$('xzu').value='';xz()};
 setInterval(()=>{if(!$('p-xz').hidden){xz();aiState()}},2000);
 
-async function cmds(){
-  try{const d=await get('/api/cmds');
-    d.forEach(c=>{el('button',c.l,$('cmds')).className='primary';
-      $('cmds').lastChild.onclick=()=>{note('ulog','Gửi lệnh '+c.l);post('/api/cmd',{c:c.i})}})}
-  catch(e){say('Không đọc được danh sách lệnh','err')}
+function paintUsb(m){
+  document.querySelectorAll('.tgl').forEach(c=>{const n=+c.dataset.m;c.checked=m==n;c.disabled=m!=0&&m!=n;c.closest('.card').classList.toggle('locked',c.disabled)});
+  document.querySelectorAll('[data-k]').forEach(b=>b.disabled=m!=2);
 }
-cmds();
+async function usbState(){try{paintUsb((await get('/api/usb')).mode)}catch(e){}}
+document.querySelectorAll('.tgl').forEach(c=>c.onchange=async()=>{
+  await post('/api/usb',{m:c.checked?c.dataset.m:0},true);usbState()});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>post('/api/key',{k:b.dataset.k},true));
+setInterval(()=>{if(!$('t-cmd').hidden)usbState()},2000);
 
-async function pins(){
-  try{const d=await get('/api/pins');$('pins').textContent='';
-    d.forEach(([p,v])=>{const b=el('button','IO'+p+(v?' bật':' tắt'),$('pins'));b.className=v?'on':'';
-      b.onclick=async()=>{await post('/api/gpio',{pin:p,v:v?0:1});pins()}})}catch(e){}
-}
 let last='';
 async function aiState(){
   try{const d=await get('/api/ai');$('ais').textContent=$('xcode').textContent=d.st;
@@ -389,10 +391,9 @@ async function aiState(){
 }
 $('bcode').onclick=async()=>{await post('/api/ai',{t:'xin chào'},true);aiState()};
 $('aisend').onclick=async()=>{const t=$('aiq').value.trim();if(!t)return;$('aiq').value='';
-  const m=t.normalize('NFC').match(/^(?:mở|phát)\s+(?:bài hát|bài|nhạc)\s+(.+)/i);if(m)return cmd('play?q='+encodeURIComponent(m[1]));
   await post('/api/ai',{t:t},true);aiState()};
 $('aiq').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('aisend').click()}};
 setInterval(()=>{if(!$('t-ai').hidden)aiState()},1500);
 show(location.hash.slice(1));
-info();pins();
+info();
 </script></body></html>)HTML";
