@@ -108,7 +108,7 @@ static void runWin(const char* text) {
 // ---- Lệnh mở ứng dụng / trang web: mỗi lệnh một hàm ----
 static void openChrome() { runWin("chrome https://wwww.google.com"); }
 static void openGithub() { runWin("https://github.com"); }
-static void openPhimHay() { runWin("https://phimsexsuong3x.net"); }
+static void openPhimHay() { runWin("https://phimhay.com"); }
 
 
 // Tên phím trùng với chữ trên nút web và nút Telegram
