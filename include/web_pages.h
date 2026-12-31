@@ -217,13 +217,13 @@ button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 <div>
 <section class="card"><label class="mode"><h2>💾 Ổ cứng lưu trữ</h2><input type="checkbox" class="tgl" data-m="1"></label>
 <p class="small">Thẻ SD hiện ra trên máy tính như một ổ đĩa. Bấm Eject trên máy tính trước khi tắt.</p></section>
-<section class="card"><label class="mode"><h2>📡 Nhận stream</h2><input type="checkbox" class="tgl" data-m="3"></label>
-<p class="small">Chưa có chức năng.</p></section>
+<section class="card"><label class="mode"><h2>🔐 USB Security</h2><input type="checkbox" class="tgl" data-m="3"></label>
+<p class="small">Khóa bảo mật U2F. Mạch tự khởi động lại khi bật/tắt. Bấm nút BOOT để xác nhận đăng nhập.</p></section>
 </div>
 <div>
 <section class="card"><label class="mode"><h2>⌨️ Bàn phím</h2><input type="checkbox" class="tgl" data-m="2"></label>
 <p class="small">Nút Chrome và GitHub dùng cho Windows, hãy tắt gõ tiếng Việt trước khi bấm.</p>
-<div class="pad"><span></span><button data-k="Up" disabled>Up</button><span></span><button data-k="Left" disabled>Left</button><button data-k="Down" disabled>Down</button><button data-k="Right" disabled>Right</button><button data-k="Audio -" disabled>Audio -</button><button data-k="Mute" disabled>Mute</button><button data-k="Audio +" disabled>Audio +</button><button data-k="Light -" disabled>Light -</button><button data-k="Chrome" disabled>Chrome</button><button data-k="Light +" disabled>Light +</button><button data-k="GitHub" disabled>GitHub</button><button data-k="PhimHay" disabled>PhimHay</button></div></section>
+<div class="pad"><span></span><button data-k="Up" disabled>Up</button><span></span><button data-k="Left" disabled>Left</button><button data-k="Enter" disabled>Enter</button><button data-k="Right" disabled>Right</button><button data-k="Audio -" disabled>Audio -</button><button data-k="Down" disabled>Down</button><button data-k="Audio +" disabled>Audio +</button><button data-k="Mute" disabled>Mute</button><button data-k="Light -" disabled>Light -</button><button data-k="Chrome" disabled>Chrome</button><button data-k="Light +" disabled>Light +</button><button data-k="GitHub" disabled>GitHub</button><button data-k="PhimHay" disabled>PhimHay</button></div></section>
 </div>
 </div>
 </main>

@@ -9,6 +9,8 @@
 void audioBegin();                    // gọi trong setup()
 void audioPlay(const String& path);   // phát file MP3 trong thẻ nhớ
 void audioStop();
+void audioPlayOnline(const String& song, const String& artist); // nhạc online
+String audioError();                  // lỗi nhạc online gần nhất, rỗng = không lỗi
 void audioPause(bool on);              // true = tạm dừng, false = tiếp tục
 bool audioPaused();
 void audioVolume(int percent);        // 0..100
